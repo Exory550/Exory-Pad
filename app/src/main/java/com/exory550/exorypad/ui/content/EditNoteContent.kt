@@ -19,9 +19,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
@@ -71,6 +74,9 @@ fun EditNoteContent(
     val dateText = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT).format(date)
 
     val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val windowInfo = LocalWindowInfo.current
+    var noteHasFocus by remember { mutableStateOf(false) }
     var value by remember { mutableStateOf(text.toTextFieldState()) }
     var titleValue by rememberSaveable { mutableStateOf(title) }
 
@@ -137,7 +143,8 @@ fun EditNoteContent(
                 modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 4.dp)
                     .fillMaxSize()
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { noteHasFocus = it.isFocused },
                 decorator = { innerTextField ->
                     if (value.text.isEmpty()) {
                         BasicText(
@@ -162,6 +169,16 @@ fun EditNoteContent(
         }
 
         focusRequester.requestFocus()
+    }
+
+    // The keyboard does not come back on its own after leaving the app:
+    // move focus away and back so the note field reconnects to it.
+    LaunchedEffect(windowInfo.isWindowFocused) {
+        if (windowInfo.isWindowFocused && noteHasFocus) {
+            focusManager.clearFocus()
+            delay(100)
+            focusRequester.requestFocus()
+        }
     }
 }
 

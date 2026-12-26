@@ -1,6 +1,6 @@
 ## Exorypad Privacy Policy
 
-This is an open source Android app and its entire [source code](https://github.com/exory550/Exorypad) is available on GitHub under the [Apache 2.0](https://github.com/exory550/Exorypad/blob/master/LICENSE) license.
+This is an open source Android app and its entire [source code](https://github.com/Exory550/exory-pad) is available on GitHub under the [Apache 2.0](https://github.com/Exory550/exory-pad/blob/main/LICENSE) license.
 
 **This app does not connect to the internet in any way** - in fact, as a zero-permission app, the Android operating system explicitly disallows internet access for this app in particular.
 

@@ -94,15 +94,15 @@
         <item>Timestamp + first line</item>
     </string-array>
 
-    <string name="hint_title">Judul catatan</string>
-    <string name="hint_note">Catatan</string>
+    <string name="hint_title">Title</string>
+    <string name="hint_note">Note</string>
     <string name="action_label">Label</string>
-    <string name="action_add_image">Tambah gambar</string>
-    <string name="action_record_audio">Rekam audio</string>
-    <string name="action_set_reminder">Atur pengingat</string>
-    <string name="reminder_channel_name">Pengingat Catatan</string>
-    <string name="reminder_notification_title">Pengingat</string>
-    <string name="label_hint">Masukkan label</string>
-    <string name="reminder_set">Pengingat diatur</string>
-    <string name="reminder_cancelled">Pengingat dibatalkan</string>
+    <string name="action_add_image">Add image</string>
+    <string name="action_record_audio">Record audio</string>
+    <string name="action_set_reminder">Set reminder</string>
+    <string name="reminder_channel_name">Note reminders</string>
+    <string name="reminder_notification_title">Reminder</string>
+    <string name="label_hint">Enter a label</string>
+    <string name="reminder_set">Reminder set</string>
+    <string name="reminder_cancelled">Reminder cancelled</string>
 </resources>

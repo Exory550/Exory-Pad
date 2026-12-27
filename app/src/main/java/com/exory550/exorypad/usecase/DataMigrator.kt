@@ -66,7 +66,8 @@ private class DataMigratorImpl(
                         imagePaths = "",
                         audioPath = "",
                         reminderTime = null,
-                        folder = 0L
+                        folder = 0L,
+                        pinned = 0L
                     )
 
                     val contents = NoteContents(

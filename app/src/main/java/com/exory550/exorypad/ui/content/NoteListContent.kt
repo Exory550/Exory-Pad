@@ -1,5 +1,12 @@
 package com.exory550.exorypad.ui.content
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -12,7 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material.Divider
+import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -94,10 +101,18 @@ fun NoteListContent(
             )
         }
 
-        else -> LazyColumn(state = RememberNoteListScrollState()) {
+        else -> LazyColumn(
+            state = RememberNoteListScrollState(),
+            contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 88.dp)
+        ) {
             itemsIndexed(filteredNotes) { _, note ->
                 val isSelected = selectedNotes.getOrDefault(note.metadataId, false)
+                val shape = RoundedCornerShape(12.dp)
                 Column(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+                    .clip(shape)
+                    .border(1.dp, textStyle.color.copy(alpha = 0.2f), shape)
                     .then(
                         if (isSelected) {
                             Modifier.background(color = colorResource(id = R.color.praise_duarte))
@@ -117,6 +132,18 @@ fun NoteListContent(
                             }
                         )
                     }
+                    if (note.pinned != 0L) {
+                        Icon(
+                            imageVector = Icons.Filled.PushPin,
+                            contentDescription = stringResource(R.string.action_pin),
+                            tint = colorResource(id = R.color.primary),
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .padding(top = 8.dp, end = 12.dp)
+                                .size(16.dp)
+                        )
+                    }
+
                     RtlTextWrapper(title, rtlLayout) {
                         BasicText(
                             text = title,
@@ -149,8 +176,6 @@ fun NoteListContent(
                                 )
                         )
                     }
-
-                    Divider()
                 }
             }
         }

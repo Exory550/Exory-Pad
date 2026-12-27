@@ -1,5 +1,7 @@
 package com.exory550.exorypad.ui.routes
 
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.PushPin
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -206,7 +208,7 @@ private fun ExorypadComposeApp(
             section == Section.Archive -> it.folder == Folder.ARCHIVE
             else -> it.folder == Folder.TRASH
         }
-    }
+    }.sortedByDescending { it.pinned } // stable: keeps the chosen sort order within each group
     val labels = notes.filter { it.folder == Folder.NOTES && it.label.isNotEmpty() }
         .map { it.label }.distinct().sorted()
     val isHome = section == Section.Notes && selectedLabel.isEmpty()
@@ -716,6 +718,15 @@ private fun ExorypadComposeApp(
                         onAddImageClick = onAddImageClick,
                         onRecordAudioClick = onRecordAudioClick,
                         canRecordAudio = note.audioPath.isEmpty(),
+                        pinTextRes = when {
+                            note.id == -1L -> null
+                            note.metadata.pinned != 0L -> R.string.action_unpin
+                            else -> R.string.action_pin
+                        },
+                        onPinClick = {
+                            onDismiss()
+                            vm.setPinned(listOf(note.id), note.metadata.pinned == 0L)
+                        },
                         onSetReminderClick = onSetReminderClick,
                         onShareClick = { onShareClick(note.text) },
                         onExportClick = { onExportClick(note.metadata, note.text) },
@@ -790,6 +801,15 @@ private fun ExorypadComposeApp(
                         onAddImageClick = onAddImageClick,
                         onRecordAudioClick = onRecordAudioClick,
                         canRecordAudio = note.audioPath.isEmpty(),
+                        pinTextRes = when {
+                            note.id == -1L -> null
+                            note.metadata.pinned != 0L -> R.string.action_unpin
+                            else -> R.string.action_pin
+                        },
+                        onPinClick = {
+                            onDismiss()
+                            vm.setPinned(listOf(note.id), note.metadata.pinned == 0L)
+                        },
                         onSetReminderClick = onSetReminderClick,
                         onShareClick = { onShareClick(fullText()) },
                         onExportClick = { onExportClick(note.metadata.copy(title = editTitle), fullText()) },
@@ -821,10 +841,7 @@ private fun ExorypadComposeApp(
     }
 
     if (multiSelectEnabled) {
-        titleBar = stringResource(
-            id = if (selectedNotes.size == 1) R.string.cab_note_selected else R.string.cab_notes_selected,
-            selectedNotes.size
-        )
+        titleBar = selectedNotes.size.toString()
         backButton = { BackButton(onBack) }
         actions = {
             val selected = visibleNotes.filter { selectedNotes.getOrDefault(it.metadataId, false) }
@@ -842,6 +859,16 @@ private fun ExorypadComposeApp(
                 }
             } else {
                 val inArchive = section == Section.Archive
+                val allPinned = selected.isNotEmpty() && selected.all { it.pinned != 0L }
+                IconButton(onClick = { vm.setPinned(selected.map { it.metadataId }, !allPinned) }) {
+                    Icon(
+                        imageVector = if (allPinned) Icons.Outlined.PushPin else Icons.Filled.PushPin,
+                        contentDescription = stringResource(
+                            if (allPinned) R.string.action_unpin else R.string.action_pin
+                        ),
+                        tint = Color.White
+                    )
+                }
                 IconButton(onClick = {
                     vm.moveToFolder(selected, if (inArchive) Folder.NOTES else Folder.ARCHIVE)
                 }) {

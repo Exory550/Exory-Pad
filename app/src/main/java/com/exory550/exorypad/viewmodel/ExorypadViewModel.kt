@@ -274,6 +274,13 @@ class ExorypadViewModel(
         }
     }
 
+    fun setPinned(ids: List<Long>, pinned: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+        repo.setPinned(ids, pinned)
+        ids.find { it == noteState.value.id }?.let { _noteState.value = repo.getNote(it) }
+        clearSelectedNotes()
+        toaster.toast(if (pinned) R.string.note_pinned else R.string.note_unpinned)
+    }
+
     fun cancelNoteReminder(id: Long) = viewModelScope.launch(Dispatchers.IO) {
         context.cancelReminder(id)
         repo.clearReminder(id)

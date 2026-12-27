@@ -126,4 +126,8 @@
     <string name="action_play_audio">Play or stop</string>
     <string name="audio_permission_needed">Microphone permission is needed to record</string>
     <string name="error_attachment">Could not add the attachment</string>
+    <string name="action_pin">Pin</string>
+    <string name="action_unpin">Unpin</string>
+    <string name="note_pinned">Pinned</string>
+    <string name="note_unpinned">Unpinned</string>
 </resources>

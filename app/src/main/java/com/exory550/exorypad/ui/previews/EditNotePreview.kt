@@ -51,7 +51,8 @@ fun EditNotePreview() = MaterialTheme {
                 imagePaths = "",
                 audioPath = "",
                 reminderTime = null,
-                folder = 0L
+                folder = 0L,
+                pinned = 0L
             ),
             contents = NoteContents(
                 contentsId = -1,

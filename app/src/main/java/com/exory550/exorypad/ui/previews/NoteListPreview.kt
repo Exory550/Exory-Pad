@@ -42,7 +42,8 @@ fun NoteListPreview() = MaterialTheme {
                 imagePaths = "",
                 audioPath = "",
                 reminderTime = null,
-                folder = 0L
+                folder = 0L,
+                pinned = 0L
             ),
             NoteMetadata(
                 metadataId = -1,
@@ -53,7 +54,8 @@ fun NoteListPreview() = MaterialTheme {
                 imagePaths = "",
                 audioPath = "",
                 reminderTime = null,
-                folder = 0L
+                folder = 0L,
+                pinned = 0L
             )
         )
     )

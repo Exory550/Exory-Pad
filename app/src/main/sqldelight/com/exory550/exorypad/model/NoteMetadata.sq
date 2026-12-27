@@ -9,14 +9,15 @@ CREATE TABLE IF NOT EXISTS NoteMetadata(
     imagePaths TEXT NOT NULL DEFAULT '',
     audioPath TEXT NOT NULL DEFAULT '',
     reminderTime INTEGER AS Date,
-    folder INTEGER NOT NULL DEFAULT 0
+    folder INTEGER NOT NULL DEFAULT 0,
+    pinned INTEGER NOT NULL DEFAULT 0
 );
 
 update:
-INSERT OR REPLACE INTO NoteMetadata(metadataId, title, date, hasDraft, label, imagePaths, audioPath, reminderTime, folder) VALUES ?;
+INSERT OR REPLACE INTO NoteMetadata(metadataId, title, date, hasDraft, label, imagePaths, audioPath, reminderTime, folder, pinned) VALUES ?;
 
 insert:
-INSERT OR REPLACE INTO NoteMetadata(title, date, hasDraft, label, imagePaths, audioPath, reminderTime, folder) VALUES ?;
+INSERT OR REPLACE INTO NoteMetadata(title, date, hasDraft, label, imagePaths, audioPath, reminderTime, folder, pinned) VALUES ?;
 
 delete:
 DELETE FROM NoteMetadata WHERE metadataId = :id;
@@ -32,6 +33,9 @@ UPDATE NoteMetadata SET reminderTime = NULL WHERE metadataId = :id;
 
 setAttachments:
 UPDATE NoteMetadata SET imagePaths = :imagePaths, audioPath = :audioPath WHERE metadataId = :metadataId;
+
+setPinned:
+UPDATE NoteMetadata SET pinned = :pinned WHERE metadataId IN :ids;
 
 getUnsorted:
 SELECT * FROM NoteMetadata;

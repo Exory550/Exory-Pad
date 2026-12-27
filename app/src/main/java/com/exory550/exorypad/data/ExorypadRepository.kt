@@ -84,7 +84,8 @@ class ExorypadRepository(
             imagePaths = imagePaths.ifEmpty { existing?.imagePaths ?: "" },
             audioPath = audioPath.ifEmpty { existing?.audioPath ?: "" },
             reminderTime = reminderTime ?: existing?.reminderTime,
-            folder = existing?.folder ?: 0L
+            folder = existing?.folder ?: 0L,
+            pinned = existing?.pinned ?: 0L
         )
 
         val contents = NoteContents(
@@ -161,4 +162,11 @@ class ExorypadRepository(
     }
 
     fun hasAttachments(id: Long) = getNote(id).hasAttachments
+
+    fun setPinned(ids: List<Long>, pinned: Boolean) {
+        database.noteMetadataQueries.setPinned(
+            pinned = if (pinned) 1L else 0L,
+            ids = database.crossRefQueries.getMultiple(ids).executeAsList().map { it.metadataId }
+        )
+    }
 }

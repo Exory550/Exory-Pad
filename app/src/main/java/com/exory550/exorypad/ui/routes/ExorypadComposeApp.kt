@@ -1,5 +1,6 @@
 package com.exory550.exorypad.ui.routes
 
+import android.os.Build
 import com.exory550.exorypad.utils.AppLock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
@@ -284,7 +285,20 @@ private fun ExorypadComposeApp(
     val onMultiDeleteClick = { showMultiDeleteDialog = true }
     val onDismiss = { showMenu = false }
     val onLabelClick: () -> Unit = { onDismiss(); showLabelDialog = true }
-    val onSetReminderClick: () -> Unit = { onDismiss(); showReminderDialog = true }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) showReminderDialog = true else vm.showToast(R.string.notification_permission_needed)
+    }
+    val onSetReminderClick: () -> Unit = {
+        onDismiss()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            showReminderDialog = true
+        }
+    }
     val onMoreClick = { showMenu = true }
     val onSaveClick: (
         fromSaveButton: Boolean,

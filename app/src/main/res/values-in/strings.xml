@@ -155,4 +155,5 @@
     <string name="lock_wait">Terlalu banyak percobaan. Tunggu 30 detik.</string>
     <string name="lock_use_password">Pakai kata sandi</string>
     <string name="lock_use_biometric">Buka dengan biometrik</string>
+    <string name="notification_permission_needed">Izinkan notifikasi untuk memakai pengingat</string>
 </resources>

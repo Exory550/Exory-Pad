@@ -155,4 +155,5 @@
     <string name="lock_wait">Too many attempts. Wait 30 seconds.</string>
     <string name="lock_use_password">Use password</string>
     <string name="lock_use_biometric">Unlock with biometrics</string>
+    <string name="notification_permission_needed">Allow notifications to use reminders</string>
 </resources>

@@ -619,8 +619,17 @@ class ExorypadViewModel(
                             text = note.text,
                             date = note.date,
                             imagePaths = note.images.joinToString("|") { restoreAttachment(it, "jpg") },
-                            audioPath = note.audio?.let { restoreAttachment(it, "m4a") } ?: ""
-                        )
+                            audioPath = note.audio?.let { restoreAttachment(it, "m4a") } ?: "",
+                            label = note.label,
+                            reminderTime = note.reminder
+                        ) { id ->
+                            if (note.archived) repo.setFolder(listOf(id), Folder.ARCHIVE)
+                            if (note.pinned) repo.setPinned(listOf(id), true)
+                            if (note.color != 0L) repo.setColor(id, note.color)
+                            note.reminder?.takeIf { it.after(Date()) }?.let {
+                                context.setReminder(id, note.title, it)
+                            }
+                        }
                     }
                 }
 

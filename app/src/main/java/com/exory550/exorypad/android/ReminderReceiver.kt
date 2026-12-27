@@ -1,5 +1,9 @@
 package com.exory550.exorypad.android
 
+import com.exory550.exorypad.data.ExorypadRepository
+import com.exory550.exorypad.utils.setReminder
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -10,8 +14,18 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.exory550.exorypad.R
 
-class ReminderReceiver : BroadcastReceiver() {
+class ReminderReceiver : BroadcastReceiver(), KoinComponent {
+    private val repo: ExorypadRepository by inject()
+
     override fun onReceive(context: Context, intent: Intent) {
+        // Alarms are cleared by a restart or an update: schedule them again, without notifying.
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            repo.upcomingReminders().forEach { note ->
+                note.reminderTime?.let { context.setReminder(note.metadataId, note.title, it) }
+            }
+            return
+        }
+
         val title = intent.getStringExtra("title") ?: context.getString(R.string.app_name)
         val noteId = intent.getLongExtra("noteId", -1L)
 

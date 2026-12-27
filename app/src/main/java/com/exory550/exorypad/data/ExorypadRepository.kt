@@ -1,5 +1,6 @@
 package com.exory550.exorypad.data
 
+import com.exory550.exorypad.model.Folder
 import com.exory550.exorypad.Database
 import com.exory550.exorypad.model.CrossRef
 import com.exory550.exorypad.model.Defaults
@@ -176,4 +177,10 @@ class ExorypadRepository(
             database.noteMetadataQueries.setColor(color = color, metadataId = it.metadataId)
         }
     }
+
+    /** Alarms that still have to fire, for scheduling them again after a restart. */
+    fun upcomingReminders(now: Date = Date()): List<NoteMetadata> =
+        database.noteMetadataQueries.getUnsorted().executeAsList().filter {
+            it.folder != Folder.TRASH && it.reminderTime?.after(now) == true
+        }
 }

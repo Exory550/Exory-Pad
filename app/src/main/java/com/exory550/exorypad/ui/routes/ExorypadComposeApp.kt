@@ -2,6 +2,22 @@ package com.exory550.exorypad.ui.routes
 
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material.AlertDialog
+import androidx.compose.material.IconButton
+import androidx.compose.material.Text
+import androidx.compose.material.rememberScaffoldState
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.RestoreFromTrash
+import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.runtime.rememberCoroutineScope
+import com.exory550.exorypad.model.Folder
+import com.exory550.exorypad.ui.components.DialogButton
+import com.exory550.exorypad.ui.components.NavigationDrawer
+import com.exory550.exorypad.ui.components.Section
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.scaleIn
@@ -163,6 +179,26 @@ private fun ExorypadComposeApp(
     var showLabelDialog by rememberSaveable { mutableStateOf(false) }
     var showReminderDialog by rememberSaveable { mutableStateOf(false) }
     var editTitle by rememberSaveable { mutableStateOf("") }
+    var section by rememberSaveable { mutableStateOf(Section.Notes) }
+    var selectedLabel by rememberSaveable { mutableStateOf("") }
+    var trashNoteId by rememberSaveable { mutableStateOf(-1L) }
+    var showEmptyTrashDialog by rememberSaveable { mutableStateOf(false) }
+
+    val scaffoldState = rememberScaffoldState()
+    val scope = rememberCoroutineScope()
+
+    val visibleNotes = notes.filter {
+        when {
+            selectedLabel.isNotEmpty() -> it.folder == Folder.NOTES && it.label == selectedLabel
+            section == Section.Notes -> it.folder == Folder.NOTES
+            section == Section.Reminders -> it.folder == Folder.NOTES && it.reminderTime != null
+            section == Section.Archive -> it.folder == Folder.ARCHIVE
+            else -> it.folder == Folder.TRASH
+        }
+    }
+    val labels = notes.filter { it.folder == Folder.NOTES && it.label.isNotEmpty() }
+        .map { it.label }.distinct().sorted()
+    val isHome = section == Section.Notes && selectedLabel.isEmpty()
 
     val context = LocalContext.current
     val printController = rememberPrintableController()
@@ -251,6 +287,10 @@ private fun ExorypadComposeApp(
                 vm.setAllNotesAsFound(notes)
                 onSearchTermChanged("")
             }
+            navState == Empty -> {
+                section = Section.Notes
+                selectedLabel = ""
+            }
             navState is Edit && fullText().isNotEmpty() -> {
                 onSaveClick(false, updateNavState)
             }
@@ -276,7 +316,8 @@ private fun ExorypadComposeApp(
         DeleteDialog(
             onConfirm = {
                 showDeleteDialog = false
-                vm.deleteNote(id = note.id) { navState = Empty }
+                val currentText = if (navState is Edit) fullText() else note.text
+                vm.trashNote(note.id, currentText, note.date) { navState = Empty }
             },
             onDismiss = { showDeleteDialog = false }
         )
@@ -293,6 +334,44 @@ private fun ExorypadComposeApp(
                 }
             },
             onDismiss = { showMultiDeleteDialog = false }
+        )
+    }
+
+    visibleNotes.find { section == Section.Trash && it.metadataId == trashNoteId }?.let { trashed ->
+        AlertDialog(
+            onDismissRequest = { trashNoteId = -1L },
+            title = { Text(trashed.title) },
+            text = { Text(stringResource(R.string.trash_note_message)) },
+            confirmButton = {
+                DialogButton(
+                    onClick = {
+                        trashNoteId = -1L
+                        vm.moveToFolder(listOf(trashed), Folder.NOTES)
+                    },
+                    id = R.string.action_restore
+                )
+            },
+            dismissButton = {
+                DialogButton(
+                    onClick = {
+                        trashNoteId = -1L
+                        vm.deleteNote(trashed.metadataId) {}
+                    },
+                    id = R.string.action_delete_forever
+                )
+            }
+        )
+    }
+
+    if (showEmptyTrashDialog) {
+        DeleteDialog(
+            isMultiple = true,
+            onConfirm = {
+                showEmptyTrashDialog = false
+                vm.selectAllNotes(visibleNotes)
+                vm.deleteSelectedNotes {}
+            },
+            onDismiss = { showEmptyTrashDialog = false }
         )
     }
 
@@ -323,7 +402,7 @@ private fun ExorypadComposeApp(
             currentLabel = note.label,
             onConfirm = { newLabel ->
                 showLabelDialog = false
-                vm.saveNote(note.id, fullText(), label = newLabel) {}
+                vm.saveNote(note.id, fullText(), label = newLabel) { vm.getNote(it) }
             },
             onDismiss = { showLabelDialog = false }
         )
@@ -333,14 +412,16 @@ private fun ExorypadComposeApp(
         ReminderDialog(
             onConfirm = { time ->
                 showReminderDialog = false
-                vm.saveNote(note.id, fullText(), reminderTime = time) {}
-                context.setReminder(note.id, note.title, time)
-                vm.showToast(R.string.reminder_set)
+                val title = fullText().substringBefore("\n")
+                vm.saveNote(note.id, fullText(), reminderTime = time) {
+                    context.setReminder(it, title, time)
+                    vm.getNote(it)
+                    vm.showToast(R.string.reminder_set)
+                }
             },
             onCancel = {
                 showReminderDialog = false
-                context.cancelReminder(note.id)
-                vm.showToast(R.string.reminder_cancelled)
+                vm.cancelNoteReminder(note.id)
             },
             onDismiss = { showReminderDialog = false }
         )
@@ -381,13 +462,17 @@ private fun ExorypadComposeApp(
     }
 
     BackHandler(
-        enabled = multiSelectEnabled || navState != Empty || searchNotesEnabled,
+        enabled = multiSelectEnabled || navState != Empty || searchNotesEnabled || !isHome,
         onBack = onBack
     )
 
+    BackHandler(enabled = scaffoldState.drawerState.isOpen) {
+        scope.launch { scaffoldState.drawerState.close() }
+    }
+
     @Composable
     fun NoteListContentShared() = NoteListContent(
-        notes = notes,
+        notes = visibleNotes,
         selectedNotes = selectedNotes,
         foundNotes = foundNotes,
         textStyle = textStyle,
@@ -400,6 +485,10 @@ private fun ExorypadComposeApp(
             vm.toggleSelectedNote(id)
         }
     ) { id ->
+        if (section == Section.Trash && !multiSelectEnabled) {
+            trashNoteId = id
+            return@NoteListContent
+        }
         val updateNavStateNoteList = {
             navState = if (directEdit) Edit(id) else View(id)
         }
@@ -440,18 +529,41 @@ private fun ExorypadComposeApp(
             )
 
             if (!multiSelectEnabled) {
-                titleBar = stringResource(id = R.string.app_name)
-                backButton = null
+                titleBar = when {
+                    selectedLabel.isNotEmpty() -> selectedLabel
+                    section == Section.Reminders -> stringResource(R.string.drawer_reminders)
+                    section == Section.Archive -> stringResource(R.string.drawer_archive)
+                    section == Section.Trash -> stringResource(R.string.drawer_trash)
+                    else -> stringResource(R.string.app_name)
+                }
+                backButton = {
+                    IconButton(onClick = { scope.launch { scaffoldState.drawerState.open() } }) {
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = stringResource(R.string.drawer_open),
+                            tint = Color.White
+                        )
+                    }
+                }
                 actions = {
                     SearchNotesButton {
-                        vm.showToastIf(notes.isEmpty(), R.string.no_notes_to_search) {
+                        vm.showToastIf(visibleNotes.isEmpty(), R.string.no_notes_to_search) {
                             searchNotesEnabled = true
                             onSearchTermChanged("")
                         }
                     }
                     MultiSelectButton {
-                        vm.showToastIf(notes.isEmpty(), R.string.no_notes_to_select) {
+                        vm.showToastIf(visibleNotes.isEmpty(), R.string.no_notes_to_select) {
                             multiSelectEnabled = true
+                        }
+                    }
+                    if (section == Section.Trash && visibleNotes.isNotEmpty()) {
+                        IconButton(onClick = { showEmptyTrashDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.DeleteForever,
+                                contentDescription = stringResource(R.string.action_empty_trash),
+                                tint = Color.White
+                            )
                         }
                     }
                     NoteListMenu(
@@ -513,6 +625,23 @@ private fun ExorypadComposeApp(
                         showMenu = showMenu,
                         onDismiss = onDismiss,
                         onMoreClick = onMoreClick,
+                        archiveTextRes = when {
+                            note.id == -1L -> null
+                            note.metadata.folder == Folder.ARCHIVE -> R.string.action_unarchive
+                            else -> R.string.action_archive
+                        },
+                        onArchiveClick = {
+                            onDismiss()
+                            val target = if (note.metadata.folder == Folder.ARCHIVE) Folder.NOTES else Folder.ARCHIVE
+                            val metadata = note.metadata
+                            if (navState is Edit && fullText().isNotBlank()) {
+                                vm.saveNote(note.id, fullText()) {
+                                    vm.moveToFolder(listOf(metadata), target) { navState = Empty }
+                                }
+                            } else {
+                                vm.moveToFolder(listOf(metadata), target) { navState = Empty }
+                            }
+                        },
                         onLabelClick = onLabelClick,
                         onSetReminderClick = onSetReminderClick,
                         onShareClick = { onShareClick(note.text) },
@@ -567,6 +696,23 @@ private fun ExorypadComposeApp(
                         showMenu = showMenu,
                         onDismiss = onDismiss,
                         onMoreClick = onMoreClick,
+                        archiveTextRes = when {
+                            note.id == -1L -> null
+                            note.metadata.folder == Folder.ARCHIVE -> R.string.action_unarchive
+                            else -> R.string.action_archive
+                        },
+                        onArchiveClick = {
+                            onDismiss()
+                            val target = if (note.metadata.folder == Folder.ARCHIVE) Folder.NOTES else Folder.ARCHIVE
+                            val metadata = note.metadata
+                            if (navState is Edit && fullText().isNotBlank()) {
+                                vm.saveNote(note.id, fullText()) {
+                                    vm.moveToFolder(listOf(metadata), target) { navState = Empty }
+                                }
+                            } else {
+                                vm.moveToFolder(listOf(metadata), target) { navState = Empty }
+                            }
+                        },
                         onLabelClick = onLabelClick,
                         onSetReminderClick = onSetReminderClick,
                         onShareClick = { onShareClick(fullText()) },
@@ -605,14 +751,43 @@ private fun ExorypadComposeApp(
         )
         backButton = { BackButton(onBack) }
         actions = {
-            SelectAllButton { vm.selectAllNotes(notes) }
-            ExportButton {
-                vm.showToastIf(selectedNotes.isEmpty(), R.string.no_notes_to_export) {
-                    vm.exportNotes(notes, filenameFormat)
+            val selected = visibleNotes.filter { selectedNotes.getOrDefault(it.metadataId, false) }
+            SelectAllButton { vm.selectAllNotes(visibleNotes) }
+            if (section == Section.Trash) {
+                IconButton(onClick = { vm.moveToFolder(selected, Folder.NOTES) }) {
+                    Icon(
+                        imageVector = Icons.Filled.RestoreFromTrash,
+                        contentDescription = stringResource(R.string.action_restore),
+                        tint = Color.White
+                    )
                 }
-            }
-            DeleteButton {
-                vm.showToastIf(selectedNotes.isEmpty(), R.string.no_notes_to_delete, onMultiDeleteClick)
+                DeleteButton {
+                    vm.showToastIf(selectedNotes.isEmpty(), R.string.no_notes_to_delete, onMultiDeleteClick)
+                }
+            } else {
+                val inArchive = section == Section.Archive
+                IconButton(onClick = {
+                    vm.moveToFolder(selected, if (inArchive) Folder.NOTES else Folder.ARCHIVE)
+                }) {
+                    Icon(
+                        imageVector = if (inArchive) Icons.Filled.Unarchive else Icons.Filled.Archive,
+                        contentDescription = stringResource(
+                            if (inArchive) R.string.action_unarchive else R.string.action_archive
+                        ),
+                        tint = Color.White
+                    )
+                }
+                ExportButton {
+                    vm.showToastIf(selectedNotes.isEmpty(), R.string.no_notes_to_export) {
+                        vm.exportNotes(visibleNotes, filenameFormat)
+                    }
+                }
+                DeleteButton {
+                    val currentNoteSelected = selected.any { it.metadataId == note.id }
+                    vm.moveToFolder(selected, Folder.TRASH) {
+                        if (currentNoteSelected) navState = Empty
+                    }
+                }
             }
         }
     }
@@ -621,10 +796,41 @@ private fun ExorypadComposeApp(
         titleBar = ""
         backButton = { BackButton(onBack) }
         actions = { SearchTextField(searchTerm, onSearchTermChanged) }
-        vm.setSomeNotesAsNotFound(notes, searchTerm)
+        vm.setSomeNotesAsNotFound(visibleNotes, searchTerm)
+    }
+
+    val drawerAvailable = navState == Empty && !multiSelectEnabled && !searchNotesEnabled
+    val closeDrawer: () -> Unit = { scope.launch { scaffoldState.drawerState.close() } }
+    val drawer: @Composable ColumnScope.() -> Unit = {
+        NavigationDrawer(
+            section = section,
+            labels = labels,
+            selectedLabel = selectedLabel,
+            onSectionClick = {
+                section = it
+                selectedLabel = ""
+                closeDrawer()
+            },
+            onLabelClick = {
+                section = Section.Notes
+                selectedLabel = it
+                closeDrawer()
+            },
+            onSettingsClick = {
+                closeDrawer()
+                showSettingsDialog = true
+            },
+            onAboutClick = {
+                closeDrawer()
+                showAboutDialog = true
+            }
+        )
     }
 
     Scaffold(
+        scaffoldState = scaffoldState,
+        drawerContent = drawer,
+        drawerGesturesEnabled = drawerAvailable || scaffoldState.drawerState.isOpen,
         backgroundColor = colorResource(id = backgroundColorRes),
         topBar = {
             TopAppBar(
@@ -636,7 +842,7 @@ private fun ExorypadComposeApp(
         },
         floatingActionButton = {
             AnimatedVisibility(
-                visible = navState == Empty && !multiSelectEnabled && !searchNotesEnabled,
+                visible = drawerAvailable && isHome,
                 enter = scaleIn(),
                 exit = scaleOut()
             ) {

@@ -36,7 +36,7 @@ class ReminderReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_note)
             .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(title)
             .setAutoCancel(true)

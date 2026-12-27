@@ -43,11 +43,14 @@ fun NoteViewEditMenu(
     onLabelClick: () -> Unit = {},
     onAddImageClick: () -> Unit = {},
     onRecordAudioClick: () -> Unit = {},
-    onSetReminderClick: () -> Unit = {}
+    onSetReminderClick: () -> Unit = {},
+    archiveTextRes: Int? = null,
+    onArchiveClick: () -> Unit = {}
 ) {
     Box {
         MoreButton(onMoreClick)
         DropdownMenu(expanded = showMenu, onDismissRequest = onDismiss) {
+            if (archiveTextRes != null) MenuItem(archiveTextRes, onArchiveClick)
             MenuItem(R.string.action_label, onLabelClick)
             MenuItem(R.string.action_set_reminder, onSetReminderClick)
             MenuItem(R.string.action_share, onShareClick)

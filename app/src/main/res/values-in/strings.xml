@@ -105,4 +105,18 @@
     <string name="label_hint">Masukkan label</string>
     <string name="reminder_set">Pengingat diatur</string>
     <string name="reminder_cancelled">Pengingat dibatalkan</string>
+    <string name="drawer_open">Buka menu</string>
+    <string name="drawer_notes">Catatan</string>
+    <string name="drawer_reminders">Pengingat</string>
+    <string name="drawer_archive">Arsip</string>
+    <string name="drawer_trash">Sampah</string>
+    <string name="action_archive">Arsipkan</string>
+    <string name="action_unarchive">Keluarkan dari arsip</string>
+    <string name="action_restore">Pulihkan</string>
+    <string name="action_delete_forever">Hapus permanen</string>
+    <string name="action_empty_trash">Kosongkan sampah</string>
+    <string name="trash_note_message">Pulihkan catatan ini atau hapus permanen?</string>
+    <string name="moved_to_trash">Dipindahkan ke Sampah</string>
+    <string name="moved_to_archive">Dipindahkan ke Arsip</string>
+    <string name="moved_to_notes">Dikembalikan ke Catatan</string>
 </resources>

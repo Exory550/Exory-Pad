@@ -83,7 +83,8 @@ class ExorypadRepository(
             label = label.ifEmpty { existing?.label ?: "" },
             imagePaths = imagePaths.ifEmpty { existing?.imagePaths ?: "" },
             audioPath = audioPath.ifEmpty { existing?.audioPath ?: "" },
-            reminderTime = reminderTime ?: existing?.reminderTime
+            reminderTime = reminderTime ?: existing?.reminderTime,
+            folder = existing?.folder ?: 0L
         )
 
         val contents = NoteContents(
@@ -136,5 +137,16 @@ class ExorypadRepository(
         onSuccess()
     } catch (e: Exception) {
         e.printStackTrace()
+    }
+
+    fun setFolder(ids: List<Long>, folder: Long) {
+        database.noteMetadataQueries.setFolder(
+            folder = folder,
+            ids = database.crossRefQueries.getMultiple(ids).executeAsList().map { it.metadataId }
+        )
+    }
+
+    fun clearReminder(id: Long) {
+        database.noteMetadataQueries.clearReminder(id)
     }
 }

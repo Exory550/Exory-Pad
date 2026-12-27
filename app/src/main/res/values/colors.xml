@@ -7,7 +7,7 @@
     <color name="text_color_primary_dark">#FAFAFA</color>
     <color name="text_color_secondary">#606060</color>
     <color name="text_color_secondary_dark">#EEEEEE</color>
-    <color name="ic_launcher_adaptive_bg">#00B5E6</color>
+    <color name="ic_launcher_adaptive_bg">#FFFFFF</color>
     <color name="app_shortcut_bg">#F5F5F5</color>
     <color name="navbar_color_light">#FFFFFF</color>
     <color name="praise_duarte">#33B5E5</color>

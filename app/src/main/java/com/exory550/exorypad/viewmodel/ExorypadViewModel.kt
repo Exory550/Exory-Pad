@@ -1,5 +1,8 @@
 package com.exory550.exorypad.viewmodel
 
+import com.exory550.exorypad.model.Folder
+import com.exory550.exorypad.utils.cancelReminder
+import com.exory550.exorypad.utils.setReminder
 import android.app.Application
 import android.content.Intent
 import androidx.annotation.StringRes
@@ -218,6 +221,58 @@ class ExorypadViewModel(
         }
     }
 
+    fun moveToFolder(
+        notes: List<NoteMetadata>,
+        folder: Long,
+        onSuccess: () -> Unit = {}
+    ) = viewModelScope.launch(Dispatchers.IO) {
+        repo.setFolder(notes.map { it.metadataId }, folder)
+
+        notes.forEach { note ->
+            val time = note.reminderTime ?: return@forEach
+            when {
+                folder == Folder.TRASH -> context.cancelReminder(note.metadataId)
+                time.after(Date()) -> context.setReminder(note.metadataId, note.title, time)
+            }
+        }
+
+        clearSelectedNotes()
+        toaster.toast(
+            when (folder) {
+                Folder.TRASH -> R.string.moved_to_trash
+                Folder.ARCHIVE -> R.string.moved_to_archive
+                else -> R.string.moved_to_notes
+            }
+        )
+        onSuccess()
+    }
+
+    /** Saves the text currently on screen first, so nothing typed is lost in the trash. */
+    fun trashNote(
+        id: Long,
+        text: String,
+        date: Date,
+        onSuccess: () -> Unit
+    ) = viewModelScope.launch(Dispatchers.IO) {
+        val moveToTrash: suspend (Long) -> Unit = { savedId ->
+            context.cancelReminder(savedId)
+            repo.setFolder(listOf(savedId), Folder.TRASH)
+            toaster.toast(R.string.moved_to_trash)
+            onSuccess()
+        }
+        when {
+            text.isNotBlank() -> repo.saveNote(id, text, date, onSuccess = moveToTrash)
+            id != -1L -> repo.deleteNote(id) { onSuccess() }
+            else -> onSuccess()
+        }
+    }
+
+    fun cancelNoteReminder(id: Long) = viewModelScope.launch(Dispatchers.IO) {
+        context.cancelReminder(id)
+        repo.clearReminder(id)
+        toaster.toast(R.string.reminder_cancelled)
+    }
+
     fun saveNote(
         id: Long,
         text: String,
@@ -317,7 +372,7 @@ class ExorypadViewModel(
     }
 
     fun exportAllNotes() = viewModelScope.launch(Dispatchers.IO) {
-        val allNoteMetadata = noteMetadata.first()
+        val allNoteMetadata = noteMetadata.first().filter { it.folder != Folder.TRASH }
         val hydratedNotes = repo.getNotes(
             allNoteMetadata
         )

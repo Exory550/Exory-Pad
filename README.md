@@ -7,10 +7,7 @@ A private, offline note-taking app for Android.
 
 ## Screenshots
 
-<table>
-<tr><td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home"><br>Home</td><td align="center"><img src="docs/screenshots/checklist.png" width="240" alt="Checklist and note actions"><br>Checklist and note actions</td><td align="center"><img src="docs/screenshots/menu.png" width="240" alt="Folders and labels"><br>Folders and labels</td></tr>
-<tr><td align="center"><img src="docs/screenshots/settings.png" width="240" alt="Settings"><br>Settings</td><td align="center"><img src="docs/screenshots/app-lock.png" width="240" alt="App lock"><br>App lock</td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/overview.png" width="100%" alt="ExoryPad: home, checklist, folders and labels, backup and restore, settings and app lock"></p>
 
 ## Features
 

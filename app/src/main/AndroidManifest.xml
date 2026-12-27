@@ -72,12 +72,14 @@
             android:name="com.exory550.exorypad.android.ExorypadActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="locale|layoutDirection"/>
         <activity
             android:name="com.exory550.exorypad.android.StandaloneEditorActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="locale|layoutDirection"/>
 
             <receiver android:name=".android.ReminderReceiver" android:exported="false">
             <intent-filter>

@@ -1,5 +1,6 @@
 package com.exory550.exorypad.android
 
+import androidx.core.view.WindowCompat
 import com.exory550.exorypad.utils.AppLock
 import android.content.Context
 import com.exory550.exorypad.utils.Language
@@ -22,6 +23,7 @@ class StandaloneEditorActivity: ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         AppLock.applyWindowPrivacy(this)
 
         when(intent.action) {

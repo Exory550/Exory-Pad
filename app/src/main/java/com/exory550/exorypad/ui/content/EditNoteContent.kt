@@ -1,5 +1,9 @@
 package com.exory550.exorypad.ui.content
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.exory550.exorypad.ui.components.ChecklistEditor
 import com.exory550.exorypad.utils.Checklist
 import kotlinx.coroutines.flow.dropWhile
@@ -194,11 +198,24 @@ fun EditNoteContent(
 
     // The keyboard does not come back on its own after leaving the app:
     // move focus away and back so the note field reconnects to it.
+    // Menus, dialogs and system overlays also take window focus, so wait for a real app switch.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var leftApp by remember { mutableStateOf(false) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) leftApp = true
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(windowInfo.isWindowFocused) {
-        if (windowInfo.isWindowFocused && noteHasFocus) {
-            focusManager.clearFocus()
-            delay(100)
-            focusRequester.requestFocus()
+        if (windowInfo.isWindowFocused && leftApp) {
+            leftApp = false
+            if (noteHasFocus) {
+                focusManager.clearFocus()
+                delay(100)
+                focusRequester.requestFocus()
+            }
         }
     }
 }

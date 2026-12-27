@@ -1,5 +1,6 @@
 package com.exory550.exorypad.android
 
+import androidx.core.view.WindowCompat
 import android.content.Context
 import com.exory550.exorypad.utils.Language
 import com.exory550.exorypad.utils.AppLock
@@ -26,6 +27,7 @@ class ExorypadActivity: ComponentActivity(), FSAFActivityCallbacks {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         fileChooser.setCallbacks(this)
         AppLock.applyWindowPrivacy(this)
 

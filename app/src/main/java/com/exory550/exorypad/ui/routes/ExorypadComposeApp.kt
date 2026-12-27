@@ -1,5 +1,6 @@
 package com.exory550.exorypad.ui.routes
 
+import com.exory550.exorypad.ui.components.SystemBarsBox
 import android.os.Build
 import com.exory550.exorypad.utils.AppLock
 import androidx.compose.foundation.background
@@ -144,17 +145,19 @@ fun ExorypadComposeAppRoute(
     if (draftId == null) return
 
     ExorypadTheme(isLightTheme, backgroundColorRes, rtlLayout) {
-        ExorypadComposeApp(
-            vm = vm,
-            restoredFromState = restoredFromState,
-            isMultiPane = configuration.screenWidthDp >= 600,
-            initState = when (draftId) {
-                -1L -> Empty
-                else -> Edit(draftId)
-            }
-        )
-        val context = LocalContext.current
-        if (AppLock.locked && AppLock.isEnabled(context)) LockScreen()
+        SystemBarsBox(backgroundColorRes) {
+            ExorypadComposeApp(
+                vm = vm,
+                restoredFromState = restoredFromState,
+                isMultiPane = configuration.screenWidthDp >= 600,
+                initState = when (draftId) {
+                    -1L -> Empty
+                    else -> Edit(draftId)
+                }
+            )
+            val context = LocalContext.current
+            if (AppLock.locked && AppLock.isEnabled(context)) LockScreen()
+        }
     }
 }
 
@@ -388,16 +391,6 @@ private fun ExorypadComposeApp(
             checkForUpdates = {
                 showAboutDialog = false
                 vm.checkForUpdates()
-            }
-        )
-    }
-
-    if (showSettingsDialog) {
-        SettingsDialog(
-            onDismiss = { showSettingsDialog = false },
-            onAboutClick = {
-                showSettingsDialog = false
-                showAboutDialog = true
             }
         )
     }
@@ -1118,6 +1111,14 @@ private fun ExorypadComposeApp(
             }
         }
     )
+
+    // Drawn after the Scaffold so that it covers it and handles Back first.
+    if (showSettingsDialog) {
+        SettingsScreen(
+            onBack = { showSettingsDialog = false },
+            onAboutClick = { showAboutDialog = true }
+        )
+    }
 }
 
 @Composable

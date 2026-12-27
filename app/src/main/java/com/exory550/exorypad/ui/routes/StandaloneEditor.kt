@@ -1,5 +1,6 @@
 package com.exory550.exorypad.ui.routes
 
+import com.exory550.exorypad.ui.components.SystemBarsBox
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.Scaffold
 import androidx.compose.material.TopAppBar
@@ -42,11 +43,13 @@ fun StandaloneEditorRoute(
     val rtlLayout by vm.prefs.rtlLayout.collectAsState()
 
     ExorypadTheme(isLightTheme, backgroundColorRes, rtlLayout) {
-        StandaloneEditor(
-            vm = vm,
-            initialText = initialText,
-            onExit = onExit
-        )
+        SystemBarsBox(backgroundColorRes) {
+            StandaloneEditor(
+                vm = vm,
+                initialText = initialText,
+                onExit = onExit
+            )
+        }
     }
 }
 

@@ -1,13 +1,24 @@
 package com.exory550.exorypad.ui.routes
 
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.ContentAlpha
+import androidx.compose.material.RadioButton
+import androidx.compose.material.TopAppBar
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.colorResource
+import com.exory550.exorypad.ui.components.AppBarText
+import com.exory550.exorypad.ui.components.BackButton
+import de.schnettler.datastore.manager.PreferenceRequest
+import kotlinx.coroutines.launch
 import android.app.Activity
 import java.util.Locale
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,31 +38,22 @@ import com.exory550.exorypad.ui.components.NewPasswordDialog
 import com.exory550.exorypad.utils.AppLock
 import com.exory550.exorypad.utils.Language
 import androidx.annotation.ArrayRes
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.exory550.exorypad.R
 import com.exory550.exorypad.model.Prefs
 import com.exory550.exorypad.viewmodel.ExorypadViewModel
-import de.schnettler.datastore.compose.material.PreferenceScreen
-import de.schnettler.datastore.compose.material.model.Preference.PreferenceItem.ListPreference
-import de.schnettler.datastore.compose.material.model.Preference.PreferenceItem.SwitchPreference
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterialApi::class, ExperimentalComposeUiApi::class)
 @Composable
-fun SettingsDialog(onDismiss: () -> Unit, onAboutClick: () -> Unit) {
-    // Read outside the Dialog, where the context is still the activity.
+fun SettingsScreen(onBack: () -> Unit, onAboutClick: () -> Unit) {
     val activity = LocalContext.current as Activity
     var lockEnabled by remember { mutableStateOf(AppLock.isEnabled(activity)) }
     var biometric by remember { mutableStateOf(AppLock.isBiometricEnabled(activity)) }
@@ -69,11 +71,17 @@ fun SettingsDialog(onDismiss: () -> Unit, onAboutClick: () -> Unit) {
         }
     }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = MaterialTheme.shapes.medium) {
+    BackHandler(onBack = onBack)
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colors.background) {
+        Column {
+            TopAppBar(
+                navigationIcon = { BackButton(onBack) },
+                title = { AppBarText(stringResource(R.string.action_settings)) },
+                backgroundColor = colorResource(id = R.color.primary)
+            )
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                // Bounded height: the preference list scrolls by itself inside this column.
-                Box(modifier = Modifier.heightIn(max = 360.dp)) { ExorypadPreferenceScreen() }
+                PreferenceRows()
                 Divider()
 
                 val current = Language.current(activity).substringBefore(",")
@@ -167,105 +175,98 @@ private fun SettingsRow(title: String, summary: String? = null, onClick: () -> U
 }
 
 @Composable
-private fun SettingsSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SettingsSwitch(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onChange(!checked) }
+            .clickable(enabled = enabled) { onChange(!checked) }
             .padding(horizontal = 24.dp, vertical = 8.dp)
     ) {
-        Text(title, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Text(title, modifier = Modifier.weight(1f).alpha(if (enabled) 1f else ContentAlpha.disabled))
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
 @Composable
-@OptIn(ExperimentalMaterialApi::class, ExperimentalComposeUiApi::class)
-fun ExorypadPreferenceScreen(
-    vm: ExorypadViewModel = koinViewModel()
-) {
+private fun PreferenceRows(vm: ExorypadViewModel = koinViewModel()) {
     val markdown by vm.prefs.markdown.collectAsState()
     val directEdit by vm.prefs.directEdit.collectAsState()
 
-    PreferenceScreen(
-        items = listOf(
-            ListPreference(
-                request = Prefs.ColorScheme,
-                title = stringResource(id = R.string.action_theme),
-                singleLineTitle = false,
-                entries = listPrefEntries(
-                    keyRes = R.array.theme_list_values,
-                    valueRes = R.array.theme_list
-                ),
-            ),
-            ListPreference(
-                request = Prefs.FontType,
-                title = stringResource(id = R.string.pref_title_font_type),
-                singleLineTitle = false,
-                entries = listPrefEntries(
-                    keyRes = R.array.font_type_list_values,
-                    valueRes = R.array.font_type_list
-                ),
-            ),
-            ListPreference(
-                request = Prefs.FontSize,
-                title = stringResource(id = R.string.action_font_size),
-                singleLineTitle = false,
-                entries = listPrefEntries(
-                    keyRes = R.array.font_size_list_values,
-                    valueRes = R.array.font_size_list
-                ),
-            ),
-            ListPreference(
-                request = Prefs.SortBy,
-                title = stringResource(id = R.string.action_sort_by),
-                singleLineTitle = false,
-                entries = listPrefEntries(
-                    keyRes = R.array.sort_by_list_values,
-                    valueRes = R.array.sort_by_list
-                ),
-            ),
-            ListPreference(
-                request = Prefs.ExportFilename,
-                title = stringResource(id = R.string.action_export_filename),
-                singleLineTitle = false,
-                entries = listPrefEntries(
-                    keyRes = R.array.exported_filename_list_values,
-                    valueRes = R.array.exported_filename_list
-                ),
-            ),
-            SwitchPreference(
-                request = Prefs.ShowDialogs,
-                title = stringResource(id = R.string.pref_title_show_dialogs),
-                singleLineTitle = false
-            ),
-            SwitchPreference(
-                request = Prefs.ShowDate,
-                title = stringResource(id = R.string.pref_title_show_date),
-                singleLineTitle = false
-            ),
-            SwitchPreference(
-                request = Prefs.DirectEdit,
-                title = stringResource(id = R.string.pref_title_direct_edit),
-                singleLineTitle = false,
-                enabled = !markdown
-            ),
-            SwitchPreference(
-                request = Prefs.Markdown,
-                title = stringResource(id = R.string.pref_title_markdown),
-                singleLineTitle = false,
-                enabled = !directEdit
-            ),
-            SwitchPreference(
-                request = Prefs.RtlSupport,
-                title = stringResource(id = R.string.rtl_layout),
-                singleLineTitle = false
-            )
-        ),
-        contentPadding = PaddingValues(8.dp),
-        dataStoreManager = vm.dataStoreManager
-    )
+    ListRow(vm, Prefs.ColorScheme, R.string.action_theme, listPrefEntries(R.array.theme_list_values, R.array.theme_list))
+    ListRow(vm, Prefs.FontType, R.string.pref_title_font_type, listPrefEntries(R.array.font_type_list_values, R.array.font_type_list))
+    ListRow(vm, Prefs.FontSize, R.string.action_font_size, listPrefEntries(R.array.font_size_list_values, R.array.font_size_list))
+    ListRow(vm, Prefs.SortBy, R.string.action_sort_by, listPrefEntries(R.array.sort_by_list_values, R.array.sort_by_list))
+    ListRow(vm, Prefs.ExportFilename, R.string.action_export_filename, listPrefEntries(R.array.exported_filename_list_values, R.array.exported_filename_list))
+    SwitchRow(vm, Prefs.ShowDialogs, R.string.pref_title_show_dialogs)
+    SwitchRow(vm, Prefs.ShowDate, R.string.pref_title_show_date)
+    SwitchRow(vm, Prefs.DirectEdit, R.string.pref_title_direct_edit, enabled = !markdown)
+    SwitchRow(vm, Prefs.Markdown, R.string.pref_title_markdown, enabled = !directEdit)
+    SwitchRow(vm, Prefs.RtlSupport, R.string.rtl_layout)
+}
+
+@Composable
+private fun ListRow(
+    vm: ExorypadViewModel,
+    request: PreferenceRequest<String>,
+    @StringRes titleRes: Int,
+    entries: Map<String, String>
+) {
+    val value by remember(request) { vm.dataStoreManager.getPreferenceFlow(request) }
+        .collectAsState(request.defaultValue)
+    val scope = rememberCoroutineScope()
+    var showChoices by remember { mutableStateOf(false) }
+    val title = stringResource(titleRes)
+
+    SettingsRow(title, entries[value]) { showChoices = true }
+
+    if (showChoices) {
+        AlertDialog(
+            onDismissRequest = { showChoices = false },
+            title = { Text(title) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    entries.forEach { (key, label) ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showChoices = false
+                                    scope.launch { vm.dataStoreManager.editPreference(request.key, key) }
+                                }
+                                .padding(vertical = 12.dp)
+                        ) {
+                            RadioButton(selected = key == value, onClick = null)
+                            Text(label, modifier = Modifier.padding(start = 16.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { DialogButton(onClick = { showChoices = false }, id = R.string.action_cancel) }
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    vm: ExorypadViewModel,
+    request: PreferenceRequest<Boolean>,
+    @StringRes titleRes: Int,
+    enabled: Boolean = true
+) {
+    val checked by remember(request) { vm.dataStoreManager.getPreferenceFlow(request) }
+        .collectAsState(request.defaultValue)
+    val scope = rememberCoroutineScope()
+
+    SettingsSwitch(stringResource(titleRes), checked, enabled) {
+        scope.launch { vm.dataStoreManager.editPreference(request.key, it) }
+    }
 }
 
 @ReadOnlyComposable

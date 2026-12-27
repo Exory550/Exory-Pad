@@ -1,0 +1,14 @@
+# Signing keys and passwords: never commit these
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Build output and local settings
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.patch

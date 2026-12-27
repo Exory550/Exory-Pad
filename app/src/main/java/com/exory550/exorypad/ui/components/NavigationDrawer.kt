@@ -1,5 +1,8 @@
 package com.exory550.exorypad.ui.components
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -43,7 +46,10 @@ enum class Section { Notes, Reminders, Archive, Trash }
 fun NavigationDrawer(
     section: Section,
     labels: List<String>,
+    usedLabels: Set<String>,
     selectedLabel: String,
+    onNewLabelClick: () -> Unit,
+    onDeleteLabelClick: (String) -> Unit,
     onSectionClick: (Section) -> Unit,
     onLabelClick: (String) -> Unit,
     onSettingsClick: () -> Unit,
@@ -67,16 +73,20 @@ fun NavigationDrawer(
             onSectionClick(Section.Reminders)
         }
 
-        if (labels.isNotEmpty()) {
-            Divider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Text(
-                text = stringResource(R.string.action_label),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            )
-            labels.forEach { label ->
-                DrawerItem(Icons.Outlined.Label, label, label == selectedLabel) { onLabelClick(label) }
-            }
+        Divider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+        Text(
+            text = stringResource(R.string.action_label),
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+        )
+        labels.forEach { label ->
+            DrawerItem(
+                icon = Icons.Outlined.Label,
+                text = label,
+                selected = label == selectedLabel,
+                onDelete = if (label in usedLabels) null else ({ onDeleteLabelClick(label) })
+            ) { onLabelClick(label) }
         }
+        DrawerItem(Icons.Filled.Add, stringResource(R.string.action_new_label), false) { onNewLabelClick() }
 
         Divider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
 
@@ -86,8 +96,8 @@ fun NavigationDrawer(
         DrawerItem(Icons.Outlined.Delete, stringResource(R.string.drawer_trash), isSelected(Section.Trash)) {
             onSectionClick(Section.Trash)
         }
-        DrawerItem(Icons.Outlined.Settings, stringResource(R.string.action_settings), false, onSettingsClick)
-        DrawerItem(Icons.Outlined.Info, stringResource(R.string.dialog_about_title), false, onAboutClick)
+        DrawerItem(Icons.Outlined.Settings, stringResource(R.string.action_settings), false, onClick = onSettingsClick)
+        DrawerItem(Icons.Outlined.Info, stringResource(R.string.dialog_about_title), false, onClick = onAboutClick)
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
@@ -97,6 +107,7 @@ private fun DrawerItem(
     icon: ImageVector,
     text: String,
     selected: Boolean,
+    onDelete: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     Row(
@@ -111,6 +122,19 @@ private fun DrawerItem(
     ) {
         Icon(imageVector = icon, contentDescription = null)
         Spacer(modifier = Modifier.width(24.dp))
-        Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+        Text(
+            text = text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f)
+        )
+        if (onDelete != null) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = stringResource(R.string.action_delete),
+                modifier = Modifier.size(20.dp).clickable(onClick = onDelete)
+            )
+        }
     }
 }

@@ -130,4 +130,5 @@
     <string name="action_unpin">Unpin</string>
     <string name="note_pinned">Pinned</string>
     <string name="note_unpinned">Unpinned</string>
+    <string name="action_new_label">Create new label</string>
 </resources>

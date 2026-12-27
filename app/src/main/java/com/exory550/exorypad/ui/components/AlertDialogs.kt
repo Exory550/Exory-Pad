@@ -1,5 +1,13 @@
 package com.exory550.exorypad.ui.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Slider
@@ -93,6 +101,7 @@ fun FirstViewDialog(onDismiss: () -> Unit) {
 @Composable
 fun LabelDialog(
     currentLabel: String,
+    labels: List<String> = emptyList(),
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -101,12 +110,23 @@ fun LabelDialog(
         onDismissRequest = onDismiss,
         title = { DialogTitle(id = R.string.action_label) },
         text = {
-            OutlinedTextField(
-                value = label,
-                onValueChange = { label = it },
-                placeholder = { Text(stringResource(R.string.label_hint)) },
-                singleLine = true
-            )
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = label,
+                    onValueChange = { label = it },
+                    placeholder = { Text(stringResource(R.string.label_hint)) },
+                    singleLine = true
+                )
+                labels.forEach { existing ->
+                    Text(
+                        text = existing,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { label = existing }
+                            .padding(vertical = 12.dp)
+                    )
+                }
+            }
         },
         confirmButton = { DialogButton(onClick = { onConfirm(label) }, id = R.string.action_save) },
         dismissButton = { DialogButton(onClick = onDismiss, id = R.string.action_cancel) }

@@ -1,5 +1,7 @@
 package com.exory550.exorypad.ui.routes
 
+import android.content.Context
+import androidx.compose.runtime.SideEffect
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import android.Manifest
@@ -209,11 +211,21 @@ private fun ExorypadComposeApp(
             else -> it.folder == Folder.TRASH
         }
     }.sortedByDescending { it.pinned } // stable: keeps the chosen sort order within each group
-    val labels = notes.filter { it.folder == Folder.NOTES && it.label.isNotEmpty() }
-        .map { it.label }.distinct().sorted()
+    val usedLabels = notes.filter { it.folder != Folder.TRASH && it.label.isNotEmpty() }
+        .map { it.label }.toSet()
     val isHome = section == Section.Notes && selectedLabel.isEmpty()
 
     val context = LocalContext.current
+    val labelStore = remember { context.getSharedPreferences("labels", Context.MODE_PRIVATE) }
+    var createdLabels by remember {
+        mutableStateOf(labelStore.getStringSet("names", emptySet()).orEmpty().toSet())
+    }
+    val updateLabels: (Set<String>) -> Unit = {
+        createdLabels = it
+        labelStore.edit().putStringSet("names", it).apply()
+    }
+    val labels = (usedLabels + createdLabels).sortedBy { it.lowercase() }
+    var showNewLabelDialog by rememberSaveable { mutableStateOf(false) }
     val printController = rememberPrintableController()
     val lifecycleOwner = LocalLifecycleOwner.current
     val haptics = LocalHapticFeedback.current
@@ -264,7 +276,10 @@ private fun ExorypadComposeApp(
         isSaveButton = fromSaveButton
         onSaveComplete = onComplete
         when {
-            (fullText().isNotEmpty() || note.hasAttachments) && fullText() == note.text -> onComplete(note.id)
+            (fullText().isNotEmpty() || note.hasAttachments) && fullText() == note.text -> {
+                vm.discardDraft()
+                onComplete(note.id)
+            }
             showDialogs -> showSaveDialog = true
             else -> onSave()
         }
@@ -456,6 +471,7 @@ private fun ExorypadComposeApp(
             onDiscard = {
                 showSaveDialog = false
                 vm.showToast(R.string.changes_discarded)
+                vm.discardDraft()
                 onSaveComplete(note.id)
             },
             onDismiss = { showSaveDialog = false }
@@ -472,11 +488,24 @@ private fun ExorypadComposeApp(
     if (showLabelDialog) {
         LabelDialog(
             currentLabel = note.label,
+            labels = labels,
             onConfirm = { newLabel ->
                 showLabelDialog = false
-                vm.saveNote(note.id, fullText(), label = newLabel) { vm.getNote(it) }
+                if (newLabel.isNotBlank()) updateLabels(createdLabels + newLabel.trim())
+                vm.saveNote(note.id, fullText(), label = newLabel.trim()) { vm.getNote(it) }
             },
             onDismiss = { showLabelDialog = false }
+        )
+    }
+
+    if (showNewLabelDialog) {
+        LabelDialog(
+            currentLabel = "",
+            onConfirm = { newLabel ->
+                showNewLabelDialog = false
+                if (newLabel.isNotBlank()) updateLabels(createdLabels + newLabel.trim())
+            },
+            onDismiss = { showNewLabelDialog = false }
         )
     }
 
@@ -515,6 +544,7 @@ private fun ExorypadComposeApp(
 
     LaunchedEffect(navState) {
         vm.setIsEditing(navState is Edit)
+        if (navState !is Edit) vm.editorNoteId = null
     }
 
     LaunchedEffect(selectedNotes) {
@@ -755,14 +785,19 @@ private fun ExorypadComposeApp(
         is Edit -> {
             LaunchedEffect(state.id) {
                 vm.getNote(state.id)
-                editTitle = if (note.text.contains("\n")) note.text.substringBefore("\n") else if (note.text.isNotEmpty()) note.text else ""
             }
 
             LaunchedEffect(note.id) {
-                editTitle = if (note.text.contains("\n")) note.text.substringBefore("\n") else if (note.text.isNotEmpty()) note.text else ""
-                val body = if (note.text.contains("\n")) note.text.substringAfter("\n").trimStart() else ""
-                vm.setText(body)
+                // Autosave gives a new note its id while it is being typed: don't reload then.
+                if (note.id != vm.editorNoteId) {
+                    val content = note.draftText.ifEmpty { note.text }
+                    editTitle = content.substringBefore("\n")
+                    vm.setText(if (content.contains("\n")) content.substringAfter("\n").trimStart() else "")
+                    vm.editorNoteId = note.id
+                }
             }
+
+            SideEffect { vm.editorTitle = editTitle }
 
             vm.registerKeyboardShortcuts(
                 KeyEvent.KEYCODE_S to { vm.saveNote(note.id, fullText()) { vm.getNote(it) } },
@@ -908,7 +943,13 @@ private fun ExorypadComposeApp(
         NavigationDrawer(
             section = section,
             labels = labels,
+            usedLabels = usedLabels,
             selectedLabel = selectedLabel,
+            onNewLabelClick = { showNewLabelDialog = true },
+            onDeleteLabelClick = {
+                updateLabels(createdLabels - it)
+                if (selectedLabel == it) selectedLabel = ""
+            },
             onSectionClick = {
                 section = it
                 selectedLabel = ""

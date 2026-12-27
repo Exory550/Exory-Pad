@@ -130,4 +130,5 @@
     <string name="action_unpin">Lepas sematan</string>
     <string name="note_pinned">Disematkan</string>
     <string name="note_unpinned">Sematan dilepas</string>
+    <string name="action_new_label">Buat label baru</string>
 </resources>

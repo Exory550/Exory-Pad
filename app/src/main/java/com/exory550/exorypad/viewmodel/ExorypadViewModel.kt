@@ -93,6 +93,12 @@ class ExorypadViewModel(
 
     private var isEditing = false
 
+    /** Title shown in the editor; the body lives in [text]. */
+    var editorTitle = ""
+
+    /** Id of the note whose content is on screen in the editor, so it is loaded only once. */
+    var editorNoteId: Long? = null
+
     var currentMimeType: String = ""
 
     fun setText(text: String) {
@@ -102,6 +108,8 @@ class ExorypadViewModel(
     fun clearNote() {
         _noteState.value = Note()
         _text.value = ""
+        editorTitle = ""
+        editorNoteId = null
     }
 
     fun toggleSelectedNote(id: Long) {
@@ -182,18 +190,9 @@ class ExorypadViewModel(
         }
     }
 
+    // A null id is a new note: nothing to load, and clearNote() has already reset the state.
     fun getNote(id: Long?) = viewModelScope.launch(Dispatchers.IO) {
-        id?.let {
-            _noteState.value = repo.getNote(it)
-
-            if (text.value.isEmpty()) {
-                _text.value = with(noteState.value) {
-                    draftText.ifEmpty { text }
-                }
-            }
-        } ?: run {
-            _noteState.value = Note()
-        }
+        id?.let { _noteState.value = repo.getNote(it) }
     }
 
     fun deleteSelectedNotes(
@@ -298,6 +297,7 @@ class ExorypadViewModel(
             toaster.toast(R.string.empty_note)
         } else {
             repo.saveNote(id, text, label = label, reminderTime = reminderTime) {
+                if (id == -1L && editorNoteId == -1L) editorNoteId = it
                 toaster.toast(R.string.note_saved)
                 onSuccess(it)
             }
@@ -335,6 +335,7 @@ class ExorypadViewModel(
         repo.saveNote(id, text.ifEmpty { existing.text }) { savedId ->
             val (images, audio) = change(repo.getNote(savedId))
             repo.setAttachments(savedId, images, audio)
+            editorNoteId = savedId
             _noteState.value = repo.getNote(savedId)
             onSuccess(savedId)
         }
@@ -351,23 +352,41 @@ class ExorypadViewModel(
         _noteState.value = repo.getNote(id)
     }
 
+    /**
+     * Called when the app goes to the background (app switch, file or image picker).
+     * A new note is stored right away; an existing note keeps its saved text and gets a draft.
+     */
     fun saveDraft(
         onSuccess: suspend () -> Unit = { toaster.toast(R.string.draft_saved) }
     ) {
-        val draftText = text.value
-        if (!isEditing || draftText.isEmpty()) return
+        if (!isEditing) return
 
-        if (noteState.value.text == draftText) {
+        val body = text.value
+        val current = if (editorTitle.isNotBlank()) "$editorTitle\n$body" else body
+        if (current.isBlank()) return
+
+        val note = noteState.value
+        if (note.text == current) {
             viewModelScope.launch { onSuccess() }
             return
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            with(noteState.value) {
-                repo.saveNote(id, text, date, draftText) { newId ->
-                    getNote(newId)
-                    onSuccess()
-                }
+            val date = if (note.id == -1L) Date() else note.date
+            repo.saveNote(note.id, note.text.ifEmpty { current }, date, current) { newId ->
+                editorNoteId = newId
+                _noteState.value = repo.getNote(newId)
+                onSuccess()
+            }
+        }
+    }
+
+    /** Forgets an unsaved draft when the user leaves the editor without keeping the changes. */
+    fun discardDraft() = viewModelScope.launch(Dispatchers.IO) {
+        with(noteState.value) {
+            if (draftText.isNotEmpty() && text.isNotEmpty()) {
+                repo.saveNote(id, text, date)
+                _noteState.value = repo.getNote(id)
             }
         }
     }
@@ -375,7 +394,7 @@ class ExorypadViewModel(
     fun deleteDraft() = viewModelScope.launch(Dispatchers.IO) {
         with(noteState.value) {
             when {
-                text.isEmpty() && !hasAttachments -> repo.deleteNote(id)
+                text.isEmpty() && draftText.isEmpty() && !hasAttachments -> repo.deleteNote(id)
                 !isEditing -> repo.saveNote(id, text, date)
             }
         }

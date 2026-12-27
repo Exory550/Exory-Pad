@@ -1,16 +1,10 @@
 package com.exory550.exorypad.ui.routes
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.ContentAlpha
 import androidx.compose.material.RadioButton
-import androidx.compose.material.TopAppBar
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.colorResource
-import com.exory550.exorypad.ui.components.AppBarText
-import com.exory550.exorypad.ui.components.BackButton
 import de.schnettler.datastore.manager.PreferenceRequest
 import kotlinx.coroutines.launch
 import android.app.Activity
@@ -39,7 +33,6 @@ import com.exory550.exorypad.utils.AppLock
 import com.exory550.exorypad.utils.Language
 import androidx.annotation.ArrayRes
 import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
@@ -71,52 +64,41 @@ fun SettingsScreen(onBack: () -> Unit, onAboutClick: () -> Unit) {
         }
     }
 
-    BackHandler(onBack = onBack)
+    FullScreenPage(stringResource(R.string.action_settings), onBack) {
+        PreferenceRows()
+        Divider()
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colors.background) {
-        Column {
-            TopAppBar(
-                navigationIcon = { BackButton(onBack) },
-                title = { AppBarText(stringResource(R.string.action_settings)) },
-                backgroundColor = colorResource(id = R.color.primary)
-            )
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                PreferenceRows()
-                Divider()
-
-                val current = Language.current(activity).substringBefore(",")
-                SettingsRow(stringResource(R.string.settings_language), languageName(current)) {
-                    showLanguages = true
+        val current = Language.current(activity).substringBefore(",")
+        SettingsRow(stringResource(R.string.settings_language), languageName(current)) {
+            showLanguages = true
+        }
+        SettingsSwitch(stringResource(R.string.settings_app_lock), lockEnabled) { enable ->
+            if (enable) {
+                showNewPassword = true
+            } else {
+                onPasswordConfirmed = {
+                    AppLock.disable(activity)
+                    AppLock.applyWindowPrivacy(activity)
+                    lockEnabled = false
                 }
-                SettingsSwitch(stringResource(R.string.settings_app_lock), lockEnabled) { enable ->
-                    if (enable) {
-                        showNewPassword = true
-                    } else {
-                        onPasswordConfirmed = {
-                            AppLock.disable(activity)
-                            AppLock.applyWindowPrivacy(activity)
-                            lockEnabled = false
-                        }
-                    }
-                }
-                if (lockEnabled) {
-                    if (AppLock.isBiometricAvailable(activity)) {
-                        SettingsSwitch(stringResource(R.string.lock_use_biometric), biometric) {
-                            AppLock.setBiometricEnabled(activity, it)
-                            biometric = it
-                        }
-                    }
-                    SettingsRow(stringResource(R.string.lock_change_password)) {
-                        onPasswordConfirmed = { showNewPassword = true }
-                    }
-                }
-                SettingsSwitch(stringResource(R.string.settings_block_screenshots), blockScreenshots) {
-                    AppLock.setScreenshotBlocked(activity, it)
-                    blockScreenshots = it
-                }
-                SettingsRow(stringResource(R.string.dialog_about_title), onClick = onAboutClick)
             }
         }
+        if (lockEnabled) {
+            if (AppLock.isBiometricAvailable(activity)) {
+                SettingsSwitch(stringResource(R.string.lock_use_biometric), biometric) {
+                    AppLock.setBiometricEnabled(activity, it)
+                    biometric = it
+                }
+            }
+            SettingsRow(stringResource(R.string.lock_change_password)) {
+                onPasswordConfirmed = { showNewPassword = true }
+            }
+        }
+        SettingsSwitch(stringResource(R.string.settings_block_screenshots), blockScreenshots) {
+            AppLock.setScreenshotBlocked(activity, it)
+            blockScreenshots = it
+        }
+        SettingsRow(stringResource(R.string.dialog_about_title), onClick = onAboutClick)
     }
 
     if (showNewPassword) {
@@ -142,22 +124,40 @@ fun SettingsScreen(onBack: () -> Unit, onAboutClick: () -> Unit) {
         )
     }
 
+    // Emitted after the settings page, so it covers it and handles Back first.
     if (showLanguages) {
-        AlertDialog(
-            onDismissRequest = { showLanguages = false },
-            title = { Text(stringResource(R.string.settings_language)) },
-            text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    (listOf("") + Language.tags).forEach { tag ->
-                        SettingsRow(languageName(tag)) {
-                            showLanguages = false
-                            Language.set(activity, tag)
-                        }
-                    }
-                }
+        LanguageScreen(
+            selected = Language.current(activity).substringBefore(","),
+            languageName = languageName,
+            onSelect = { tag ->
+                showLanguages = false
+                Language.set(activity, tag)
             },
-            confirmButton = { DialogButton(onClick = { showLanguages = false }, id = R.string.action_cancel) }
+            onBack = { showLanguages = false }
         )
+    }
+}
+
+@Composable
+private fun LanguageScreen(
+    selected: String,
+    languageName: @Composable (String) -> String,
+    onSelect: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    FullScreenPage(stringResource(R.string.settings_language), onBack) {
+        (listOf("") + Language.tags).forEach { tag ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelect(tag) }
+                    .padding(horizontal = 24.dp, vertical = 14.dp)
+            ) {
+                Text(languageName(tag), modifier = Modifier.weight(1f))
+                RadioButton(selected = tag == selected, onClick = null)
+            }
+        }
     }
 }
 

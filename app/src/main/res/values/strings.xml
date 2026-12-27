@@ -18,7 +18,7 @@
     <string name="cab_note_selected">%d note selected</string>
     <string name="cab_notes_selected">%d notes selected</string>
     <string name="changes_discarded">Changes discarded</string>
-    <string name="dialog_about_message">ExoryPad: a simple note-taking app\n\n&#169; %d Braden Farmer\nApp logo by Tobaloidee</string>
+    <string name="dialog_about_message">ExoryPad: a simple note-taking app\n\n&#169; %d Exory550\nBased on Notepad by Braden Farmer\nApp logo by Tobaloidee</string>
     <string name="dialog_about_title">About ExoryPad</string>
     <string name="dialog_are_you_sure">Are you sure?</string>
     <string name="dialog_delete_button_title">Delete note</string>
@@ -156,4 +156,8 @@
     <string name="lock_use_password">Use password</string>
     <string name="lock_use_biometric">Unlock with biometrics</string>
     <string name="notification_permission_needed">Allow notifications to use reminders</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_license">License</string>
+    <string name="about_privacy">Privacy policy</string>
 </resources>

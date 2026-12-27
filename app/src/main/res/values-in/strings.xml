@@ -156,4 +156,8 @@
     <string name="lock_use_password">Pakai kata sandi</string>
     <string name="lock_use_biometric">Buka dengan biometrik</string>
     <string name="notification_permission_needed">Izinkan notifikasi untuk memakai pengingat</string>
+    <string name="about_version">Versi %s</string>
+    <string name="about_source_code">Kode sumber</string>
+    <string name="about_license">Lisensi</string>
+    <string name="about_privacy">Kebijakan privasi</string>
 </resources>

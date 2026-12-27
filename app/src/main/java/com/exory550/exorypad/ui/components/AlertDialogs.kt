@@ -25,7 +25,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 
-private val buildYear: Int get() {
+internal val buildYear: Int get() {
     val calendar = Calendar.getInstance(TimeZone.getTimeZone("America/Denver")).apply {
         timeInMillis = BuildConfig.TIMESTAMP
     }
@@ -45,20 +45,6 @@ fun DeleteDialog(
         text = { DialogText(id = R.string.dialog_are_you_sure) },
         confirmButton = { DialogButton(onClick = onConfirm, id = R.string.action_delete) },
         dismissButton = { DialogButton(onClick = onDismiss, id = R.string.action_cancel) }
-    )
-}
-
-@Composable
-fun AboutDialog(
-    onDismiss: () -> Unit,
-    checkForUpdates: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(id = R.string.dialog_about_title) },
-        text = { DialogText(id = R.string.dialog_about_message, buildYear) },
-        confirmButton = { DialogButton(onClick = onDismiss, id = R.string.action_close) },
-        dismissButton = { DialogButton(onClick = checkForUpdates, id = R.string.check_for_updates) }
     )
 }
 

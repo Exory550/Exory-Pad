@@ -97,7 +97,6 @@ import com.exory550.exorypad.model.NavState.Empty
 import com.exory550.exorypad.model.NavState.View
 import com.exory550.exorypad.model.NoteMetadata
 import com.exory550.exorypad.model.navStateSaver
-import com.exory550.exorypad.ui.components.AboutDialog
 import com.exory550.exorypad.ui.components.LabelDialog
 import com.exory550.exorypad.ui.components.ReminderDialog
 import com.exory550.exorypad.utils.setReminder
@@ -198,7 +197,7 @@ private fun ExorypadComposeApp(
     var onSaveComplete by remember { mutableStateOf({ _: Long -> }) }
     var multiSelectEnabled by rememberSaveable { mutableStateOf(false) }
     var searchNotesEnabled by rememberSaveable { mutableStateOf(false) }
-    var showAboutDialog by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showMultiDeleteDialog by rememberSaveable { mutableStateOf(false) }
@@ -383,16 +382,6 @@ private fun ExorypadComposeApp(
             }
             else -> navState = Empty
         }
-    }
-
-    if (showAboutDialog) {
-        AboutDialog(
-            onDismiss = { showAboutDialog = false },
-            checkForUpdates = {
-                showAboutDialog = false
-                vm.checkForUpdates()
-            }
-        )
     }
 
     if (showDeleteDialog) {
@@ -1116,7 +1105,14 @@ private fun ExorypadComposeApp(
     if (showSettingsDialog) {
         SettingsScreen(
             onBack = { showSettingsDialog = false },
-            onAboutClick = { showAboutDialog = true }
+            onAboutClick = { showAbout = true }
+        )
+    }
+
+    if (showAbout) {
+        AboutScreen(
+            onBack = { showAbout = false },
+            checkForUpdates = { vm.checkForUpdates() }
         )
     }
 }

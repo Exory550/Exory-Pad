@@ -92,7 +92,7 @@ android {
             applicationVariants.all {
                 outputs.map { it as BaseVariantOutputImpl }
                     .forEach { output ->
-                        output.outputFileName = "${project.parent?.name}-${defaultConfig.versionName}.apk"
+                        output.outputFileName = "ExoryPad-${defaultConfig.versionName}.apk"
                     }
             }
         }

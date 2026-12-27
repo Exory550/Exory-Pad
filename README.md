@@ -9,6 +9,16 @@ A private, offline note-taking app for Android.
 
 <p align="center"><img src="docs/screenshots/overview.png" width="100%" alt="ExoryPad: home, checklist, folders and labels, backup and restore, settings and app lock"></p>
 
+## Download
+
+Get the APK from the [releases page](https://github.com/Exory550/Exory-Pad/releases/latest).
+
+To receive updates with [Obtainium](https://github.com/ImranR98/Obtainium):
+
+1. Open Obtainium and tap **Add App**.
+2. Paste `https://github.com/Exory550/Exory-Pad` as the app source URL.
+3. Tap **Add**, then **Install**.
+
 ## Features
 
 **Notes**

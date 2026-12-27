@@ -1,7 +1,7 @@
 [versions]
 
-exorypad-versionCode = "122"
-exorypad-versionName = "3.0.6"
+exorypad-versionCode = "123"
+exorypad-versionName = "1.0.0"
 
 android-compileSdk = "36"
 android-coreLibraryDesugaring = "2.1.5"

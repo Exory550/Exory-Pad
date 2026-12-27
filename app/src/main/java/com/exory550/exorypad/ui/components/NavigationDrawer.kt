@@ -1,6 +1,5 @@
 package com.exory550.exorypad.ui.components
 
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -22,7 +21,6 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Notifications
@@ -53,10 +51,7 @@ fun NavigationDrawer(
     onDeleteLabelClick: (String) -> Unit,
     onSectionClick: (Section) -> Unit,
     onLabelClick: (String) -> Unit,
-    lockEnabled: Boolean,
-    onLockClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    onAboutClick: () -> Unit
+    onSettingsClick: () -> Unit
 ) {
     val isSelected: (Section) -> Boolean = { selectedLabel.isEmpty() && section == it }
 
@@ -99,14 +94,7 @@ fun NavigationDrawer(
         DrawerItem(Icons.Outlined.Delete, stringResource(R.string.drawer_trash), isSelected(Section.Trash)) {
             onSectionClick(Section.Trash)
         }
-        DrawerItem(
-            icon = Icons.Outlined.Lock,
-            text = stringResource(if (lockEnabled) R.string.drawer_lock_on else R.string.drawer_lock_off),
-            selected = false,
-            onClick = onLockClick
-        )
         DrawerItem(Icons.Outlined.Settings, stringResource(R.string.action_settings), false, onClick = onSettingsClick)
-        DrawerItem(Icons.Outlined.Info, stringResource(R.string.dialog_about_title), false, onClick = onAboutClick)
         Spacer(modifier = Modifier.height(16.dp))
     }
 }

@@ -13,13 +13,13 @@
     <string name="action_share">Kongsi</string>
     <string name="action_sort_by">Susun nota mengikut</string>
     <string name="action_export_filename">Nama fail eksport</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (Debug)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (Debug)</string>
     <string name="cab_note_selected">%d nota dipilih</string>
     <string name="cab_notes_selected">%d nota dipilih</string>
     <string name="changes_discarded">Perubahan dibuang</string>
-    <string name="dialog_about_message">Exorypad: aplikasi nota ringkas\n\n&#169; %d Exory550\nLogo aplikasi oleh Tobaloidee</string>
-    <string name="dialog_about_title">Perihal Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: aplikasi nota ringkas\n\n&#169; %d Exory550\nLogo aplikasi oleh Tobaloidee</string>
+    <string name="dialog_about_title">Perihal ExoryPad</string>
     <string name="dialog_are_you_sure">Anda pasti?</string>
     <string name="dialog_delete_button_title">Padam nota</string>
     <string name="dialog_delete_button_title_plural">Padam nota</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">Tip: ketuk dua kali teks untuk bertukar ke mod Sunting</string>
     <string name="edit_text">Taip untuk menambah teks</string>
     <string name="empty_note">Sila masukkan teks!</string>
-    <string name="first_run">Selamat datang ke Exorypad!\n\nUntuk mencipta nota, klik butang Nota Baru (tanda tambah).</string>
+    <string name="first_run">Selamat datang ke ExoryPad!\n\nUntuk mencipta nota, klik butang Nota Baru (tanda tambah).</string>
     <string name="first_view">Untuk menyunting nota tersimpan, ketuk dua kali teks atau klik butang Sunting (pensil).</string>
     <string name="import_notes">Import fail teks</string>
     <string name="loading_external_file">Gagal memuat kandungan luaran (atau jenis kandungan tidak disokong)</string>

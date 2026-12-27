@@ -19,7 +19,7 @@ fun Context.checkForUpdates() {
             if(isPlayStoreInstalled)
                 "https://play.google.com/store/apps/details?id=$id"
             else
-                "https://github.com/exory550/Exorypad/releases"
+                "https://github.com/Exory550/exory-pad/releases"
         }
         ReleaseType.Amazon -> "https://www.amazon.com/gp/mas/dl/android?p=$id"
         ReleaseType.FDroid -> "https://f-droid.org/repository/browse/?fdid=$id"

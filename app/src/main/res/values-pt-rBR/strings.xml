@@ -13,13 +13,13 @@
     <string name="action_share">Compartilhar</string>
     <string name="action_sort_by">Ordenar notas por</string>
     <string name="action_export_filename">Exported filename</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (Depuração)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (Depuração)</string>
     <string name="cab_note_selected">%d nota selecionada</string>
     <string name="cab_notes_selected">%d notas selecionadas</string>
     <string name="changes_discarded">Alterações descartadas</string>
-    <string name="dialog_about_message">Exorypad: um simples aplicativo de anotações\n\n&#169; %d Braden Farmer\nLogotipo do aplicativo por Tobaloidee</string>
-    <string name="dialog_about_title">Sobre o Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: um simples aplicativo de anotações\n\n&#169; %d Braden Farmer\nLogotipo do aplicativo por Tobaloidee</string>
+    <string name="dialog_about_title">Sobre o ExoryPad</string>
     <string name="dialog_are_you_sure">Você tem certeza?</string>
     <string name="dialog_delete_button_title">Apagar nota</string>
     <string name="dialog_delete_button_title_plural">Apagar notas</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">Dica: toque duas vezes no texto para alternar para o modo de Edição</string>
     <string name="edit_text">Digite para inserir texto</string>
     <string name="empty_note">Por favor, insira algum texto!</string>
-    <string name="first_run">Bem-vindo ao Exorypad!\n\nPara criar uma nota, clique no botão Nova Nota (sinal de mais).</string>
+    <string name="first_run">Bem-vindo ao ExoryPad!\n\nPara criar uma nota, clique no botão Nova Nota (sinal de mais).</string>
     <string name="first_view">Para editar uma nota salva, toque duas vezes no texto ou clique no botão Editar (lápis)</string>
     <string name="import_notes">Importar notas</string>
     <string name="loading_external_file">Carregamento de arquivos externos não é suportado</string>

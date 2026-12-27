@@ -16,10 +16,10 @@
 <string name="action_sort_by">Сортировать заметки</string>
 <string name="action_start_selection">Выбрать заметки</string>
 <string name="action_theme">Тема</string>
-<string name="app_name">Exorypad</string>
-<string name="app_name_debug">Exorypad (Отладка)</string>
+<string name="app_name">ExoryPad</string>
+<string name="app_name_debug">ExoryPad (Отладка)</string>
 <string name="changes_discarded">Изменения отменены</string>
-<string name="dialog_about_message">"Exorypad: простое приложение для создания заметок
+<string name="dialog_about_message">"ExoryPad: простое приложение для создания заметок
 
 © %d Exory550
 App logo by Tobaloidee
@@ -35,7 +35,7 @@ Russian translation by Vladimir Kosolapov"</string>
 <string name="draft_saved">Черновик сохранен</string>
     <string name="edit_text">Введите текст</string>
 <string name="empty_note">Пожалуйста, введите текст!</string>
-    <string name="first_run">"Добро пожаловать в Exorypad!
+    <string name="first_run">"Добро пожаловать в ExoryPad!
 
 Для начала нажмите на кнопку создания новой заметки."</string>
 <string name="first_view">Для изменения сохраненной заметки дважды нажмите на текст или воспользуйтесь кнопкой редактирования.</string>

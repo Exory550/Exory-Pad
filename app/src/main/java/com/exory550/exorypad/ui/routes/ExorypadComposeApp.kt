@@ -1,12 +1,10 @@
 package com.exory550.exorypad.ui.routes
 
-import android.app.Activity
+import com.exory550.exorypad.utils.AppLock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import com.exory550.exorypad.utils.Checklist
-import com.exory550.exorypad.ui.components.AppLock
 import com.exory550.exorypad.ui.components.LockScreen
-import com.exory550.exorypad.ui.components.rememberAuthenticator
 import com.exory550.exorypad.ui.components.ColorDialog
 import com.exory550.exorypad.ui.components.noteColor
 import com.exory550.exorypad.ui.components.LabelChip
@@ -243,11 +241,6 @@ private fun ExorypadComposeApp(
     val labels = (usedLabels + createdLabels).sortedBy { it.lowercase() }
     val viewStore = remember { context.getSharedPreferences("view", Context.MODE_PRIVATE) }
     var gridView by remember { mutableStateOf(viewStore.getBoolean("grid", false)) }
-    var lockEnabled by remember { mutableStateOf(AppLock.isEnabled(context)) }
-    val confirmLockChange = rememberAuthenticator {
-        lockEnabled = !lockEnabled
-        (context as? Activity)?.let { AppLock.setEnabled(it, lockEnabled) }
-    }
     var showColorDialog by rememberSaveable { mutableStateOf(false) }
     var showNewLabelDialog by rememberSaveable { mutableStateOf(false) }
     val printController = rememberPrintableController()
@@ -386,7 +379,13 @@ private fun ExorypadComposeApp(
     }
 
     if (showSettingsDialog) {
-        SettingsDialog(onDismiss = { showSettingsDialog = false })
+        SettingsDialog(
+            onDismiss = { showSettingsDialog = false },
+            onAboutClick = {
+                showSettingsDialog = false
+                showAboutDialog = true
+            }
+        )
     }
 
     if (showDeleteDialog) {
@@ -1036,18 +1035,9 @@ private fun ExorypadComposeApp(
                 selectedLabel = it
                 closeDrawer()
             },
-            lockEnabled = lockEnabled,
-            onLockClick = {
-                closeDrawer()
-                if (AppLock.isDeviceSecure(context)) confirmLockChange() else vm.showToast(R.string.lock_needs_screen_lock)
-            },
             onSettingsClick = {
                 closeDrawer()
                 showSettingsDialog = true
-            },
-            onAboutClick = {
-                closeDrawer()
-                showAboutDialog = true
             }
         )
     }

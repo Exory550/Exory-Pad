@@ -13,13 +13,13 @@
     <string name="action_share">Chia sẻ</string>
     <string name="action_sort_by">Sắp xếp ghi chú theo</string>
     <string name="action_export_filename">Tên file xuất</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (Debug)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (Debug)</string>
     <string name="cab_note_selected">%d ghi chú được chọn</string>
     <string name="cab_notes_selected">%d ghi chú được chọn</string>
     <string name="changes_discarded">Đã hủy thay đổi</string>
-    <string name="dialog_about_message">Exorypad: ứng dụng ghi chú đơn giản\n\n&#169; %d Exory550\nLogo ứng dụng bởi Tobaloidee</string>
-    <string name="dialog_about_title">Giới thiệu Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: ứng dụng ghi chú đơn giản\n\n&#169; %d Exory550\nLogo ứng dụng bởi Tobaloidee</string>
+    <string name="dialog_about_title">Giới thiệu ExoryPad</string>
     <string name="dialog_are_you_sure">Bạn có chắc không?</string>
     <string name="dialog_delete_button_title">Xóa ghi chú</string>
     <string name="dialog_delete_button_title_plural">Xóa ghi chú</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">Mẹo: nhấp đúp vào văn bản để chuyển sang chế độ Sửa</string>
     <string name="edit_text">Nhập để thêm văn bản</string>
     <string name="empty_note">Vui lòng nhập văn bản!</string>
-    <string name="first_run">Chào mừng đến với Exorypad!\n\nĐể tạo ghi chú mới, nhấp vào nút Ghi chú mới (dấu cộng).</string>
+    <string name="first_run">Chào mừng đến với ExoryPad!\n\nĐể tạo ghi chú mới, nhấp vào nút Ghi chú mới (dấu cộng).</string>
     <string name="first_view">Để sửa ghi chú đã lưu, nhấp đúp vào văn bản hoặc nhấp vào nút Sửa (bút chì).</string>
     <string name="import_notes">Nhập file văn bản</string>
     <string name="loading_external_file">Không thể tải nội dung bên ngoài (hoặc loại nội dung không được hỗ trợ)</string>

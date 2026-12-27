@@ -13,13 +13,13 @@
     <string name="action_share">分享</string>
     <string name="action_sort_by">排序方式</string>
     <string name="action_export_filename">匯出檔案名</string>
-    <string name="app_name">Exorypad</string>
+    <string name="app_name">ExoryPad</string>
     <string name="app_name_debug">@string/app_name</string>
     <string name="cab_note_selected">%d 已選筆記</string>
     <string name="cab_notes_selected">%d 已選筆記</string>
     <string name="changes_discarded">已放棄更改</string>
-    <string name="dialog_about_message">Exorypad: a simple note-taking app\n\n&#169; %d Exory550\nApp logo by Tobaloidee</string>
-    <string name="dialog_about_title">關於 Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: a simple note-taking app\n\n&#169; %d Exory550\nApp logo by Tobaloidee</string>
+    <string name="dialog_about_title">關於 ExoryPad</string>
     <string name="dialog_are_you_sure">確定？</string>
     <string name="dialog_delete_button_title">移除筆記</string>
     <string name="dialog_delete_button_title_plural">移除筆記</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">提示：連按兩次文字以進入編輯模式</string>
     <string name="edit_text">請輸入文字</string>
     <string name="empty_note">筆記是空的！</string>
-    <string name="first_run">歡迎使用 Exorypad！\n\n點擊加號以建立新筆記。</string>
+    <string name="first_run">歡迎使用 ExoryPad！\n\n點擊加號以建立新筆記。</string>
     <string name="first_view">要開始編輯，請按兩下文字或點擊小鉛筆。</string>
     <string name="import_notes">匯入筆記</string>
     <string name="loading_external_file">不支援匯入外部檔案</string>

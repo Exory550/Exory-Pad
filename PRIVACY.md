@@ -1,4 +1,4 @@
-## Exorypad Privacy Policy
+## ExoryPad Privacy Policy
 
 This is an open source Android app and its entire [source code](https://github.com/Exory550/exory-pad) is available on GitHub under the [Apache 2.0](https://github.com/Exory550/exory-pad/blob/main/LICENSE) license.
 
@@ -6,7 +6,7 @@ This is an open source Android app and its entire [source code](https://github.c
 
 Permissions used:
 * Microphone - only while you record an audio note.
-* Biometrics - for the optional app lock. It hides notes but does not encrypt them.
+* Biometrics - optional unlock for the app lock. Only a salted hash of the lock password is stored. The lock hides notes but does not encrypt them.
 * Notifications, exact alarms and start on boot - for reminders.
 
 Images and recordings you attach are stored in the app's private storage. Images are re-encoded when added, which removes metadata such as the location of a photo. JSON backups include your attachments and are not encrypted.

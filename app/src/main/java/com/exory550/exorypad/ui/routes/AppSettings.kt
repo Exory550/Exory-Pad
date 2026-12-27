@@ -1,5 +1,31 @@
 package com.exory550.exorypad.ui.routes
 
+import android.app.Activity
+import java.util.Locale
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.AlertDialog
+import androidx.compose.material.Divider
+import androidx.compose.material.Switch
+import androidx.compose.material.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.exory550.exorypad.ui.components.ConfirmPasswordDialog
+import com.exory550.exorypad.ui.components.DialogButton
+import com.exory550.exorypad.ui.components.NewPasswordDialog
+import com.exory550.exorypad.utils.AppLock
+import com.exory550.exorypad.utils.Language
 import androidx.annotation.ArrayRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.ExperimentalMaterialApi
@@ -24,11 +50,133 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalComposeUiApi::class)
 @Composable
-fun SettingsDialog(onDismiss: () -> Unit) {
+fun SettingsDialog(onDismiss: () -> Unit, onAboutClick: () -> Unit) {
+    // Read outside the Dialog, where the context is still the activity.
+    val activity = LocalContext.current as Activity
+    var lockEnabled by remember { mutableStateOf(AppLock.isEnabled(activity)) }
+    var biometric by remember { mutableStateOf(AppLock.isBiometricEnabled(activity)) }
+    var blockScreenshots by remember { mutableStateOf(AppLock.isScreenshotBlocked(activity)) }
+    var showNewPassword by remember { mutableStateOf(false) }
+    var onPasswordConfirmed by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var showLanguages by remember { mutableStateOf(false) }
+
+    val languageName: @Composable (String) -> String = { tag ->
+        if (tag.isEmpty()) {
+            stringResource(R.string.language_system)
+        } else {
+            val locale = Locale.forLanguageTag(tag)
+            locale.getDisplayName(locale).replaceFirstChar { it.uppercase(locale) }
+        }
+    }
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = MaterialTheme.shapes.medium) {
-            ExorypadPreferenceScreen()
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                // Bounded height: the preference list scrolls by itself inside this column.
+                Box(modifier = Modifier.heightIn(max = 360.dp)) { ExorypadPreferenceScreen() }
+                Divider()
+
+                val current = Language.current(activity).substringBefore(",")
+                SettingsRow(stringResource(R.string.settings_language), languageName(current)) {
+                    showLanguages = true
+                }
+                SettingsSwitch(stringResource(R.string.settings_app_lock), lockEnabled) { enable ->
+                    if (enable) {
+                        showNewPassword = true
+                    } else {
+                        onPasswordConfirmed = {
+                            AppLock.disable(activity)
+                            AppLock.applyWindowPrivacy(activity)
+                            lockEnabled = false
+                        }
+                    }
+                }
+                if (lockEnabled) {
+                    if (AppLock.isBiometricAvailable(activity)) {
+                        SettingsSwitch(stringResource(R.string.lock_use_biometric), biometric) {
+                            AppLock.setBiometricEnabled(activity, it)
+                            biometric = it
+                        }
+                    }
+                    SettingsRow(stringResource(R.string.lock_change_password)) {
+                        onPasswordConfirmed = { showNewPassword = true }
+                    }
+                }
+                SettingsSwitch(stringResource(R.string.settings_block_screenshots), blockScreenshots) {
+                    AppLock.setScreenshotBlocked(activity, it)
+                    blockScreenshots = it
+                }
+                SettingsRow(stringResource(R.string.dialog_about_title), onClick = onAboutClick)
+            }
         }
+    }
+
+    if (showNewPassword) {
+        NewPasswordDialog(
+            onConfirm = {
+                showNewPassword = false
+                AppLock.enable(activity, it)
+                AppLock.applyWindowPrivacy(activity)
+                lockEnabled = true
+                biometric = AppLock.isBiometricEnabled(activity)
+            },
+            onDismiss = { showNewPassword = false }
+        )
+    }
+
+    onPasswordConfirmed?.let { action ->
+        ConfirmPasswordDialog(
+            onConfirmed = {
+                onPasswordConfirmed = null
+                action()
+            },
+            onDismiss = { onPasswordConfirmed = null }
+        )
+    }
+
+    if (showLanguages) {
+        AlertDialog(
+            onDismissRequest = { showLanguages = false },
+            title = { Text(stringResource(R.string.settings_language)) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    (listOf("") + Language.tags).forEach { tag ->
+                        SettingsRow(languageName(tag)) {
+                            showLanguages = false
+                            Language.set(activity, tag)
+                        }
+                    }
+                }
+            },
+            confirmButton = { DialogButton(onClick = { showLanguages = false }, id = R.string.action_cancel) }
+        )
+    }
+}
+
+@Composable
+private fun SettingsRow(title: String, summary: String? = null, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        Text(title)
+        if (summary != null) Text(summary, style = MaterialTheme.typography.caption)
+    }
+}
+
+@Composable
+private fun SettingsSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!checked) }
+            .padding(horizontal = 24.dp, vertical = 8.dp)
+    ) {
+        Text(title, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

@@ -13,12 +13,12 @@
     <string name="action_share">シェアする</string>
     <string name="action_sort_by">並べ替え</string>
     <string name="action_export_filename">アプリ外保存時のファイル名</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (デバッグ)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (デバッグ)</string>
     <string name="cab_note_selected">%d つを選択中</string>
     <string name="cab_notes_selected">%d つを選択中</string>
     <string name="changes_discarded">放棄された変更</string>
-    <string name="dialog_about_message">Exorypad: シンプルなメモ帳アプリ\n\n&#169; %d Braden Farmer\nApp logo by Tobaloidee</string>
+    <string name="dialog_about_message">ExoryPad: シンプルなメモ帳アプリ\n\n&#169; %d Braden Farmer\nApp logo by Tobaloidee</string>
     <string name="dialog_about_title">このアプリについて</string>
     <string name="dialog_are_you_sure">良いですか?</string>
     <string name="dialog_delete_button_title">メモを削除</string>

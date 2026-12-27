@@ -13,13 +13,13 @@
     <string name="action_share">I-share</string>
     <string name="action_sort_by">Ayusin ang mga tala ayon sa</string>
     <string name="action_export_filename">Pangalan ng file i-export</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (Debug)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (Debug)</string>
     <string name="cab_note_selected">%d tala napili</string>
     <string name="cab_notes_selected">%d mga tala napili</string>
     <string name="changes_discarded">Itinapon ang mga pagbabago</string>
-    <string name="dialog_about_message">Exorypad: isang simpleng note-taking app\n\n&#169; %d Exory550\nLogo ng app ni Tobaloidee</string>
-    <string name="dialog_about_title">Tungkol sa Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: isang simpleng note-taking app\n\n&#169; %d Exory550\nLogo ng app ni Tobaloidee</string>
+    <string name="dialog_about_title">Tungkol sa ExoryPad</string>
     <string name="dialog_are_you_sure">Sigurado ka ba?</string>
     <string name="dialog_delete_button_title">Burahin ang tala</string>
     <string name="dialog_delete_button_title_plural">Burahin ang mga tala</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">Tip: i-double tap ang text para lumipat sa Edit mode</string>
     <string name="edit_text">Mag-type para magdagdag ng text</string>
     <string name="empty_note">Mangyaring magpasok ng text!</string>
-    <string name="first_run">Maligayang pagdating sa Exorypad!\n\nPara gumawa ng bagong tala, i-click ang Bagong Tala button (plus sign).</string>
+    <string name="first_run">Maligayang pagdating sa ExoryPad!\n\nPara gumawa ng bagong tala, i-click ang Bagong Tala button (plus sign).</string>
     <string name="first_view">Para i-edit ang naka-save na tala, i-double tap ang text o i-click ang Edit button (lapis).</string>
     <string name="import_notes">Mag-import ng mga text file</string>
     <string name="loading_external_file">Nabigong mag-load ng external na nilalaman (o hindi suportado ang uri ng nilalaman)</string>

@@ -13,13 +13,13 @@
     <string name="action_share">แชร์</string>
     <string name="action_sort_by">เรียงโน้ตตาม</string>
     <string name="action_export_filename">ชื่อไฟล์ที่ส่งออก</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (Debug)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (Debug)</string>
     <string name="cab_note_selected">เลือก %d โน้ต</string>
     <string name="cab_notes_selected">เลือก %d โน้ต</string>
     <string name="changes_discarded">การเปลี่ยนแปลงถูกทิ้ง</string>
-    <string name="dialog_about_message">Exorypad: แอปจดโน้ตง่ายๆ\n\n&#169; %d Exory550\nโลโก้แอปโดย Tobaloidee</string>
-    <string name="dialog_about_title">เกี่ยวกับ Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: แอปจดโน้ตง่ายๆ\n\n&#169; %d Exory550\nโลโก้แอปโดย Tobaloidee</string>
+    <string name="dialog_about_title">เกี่ยวกับ ExoryPad</string>
     <string name="dialog_are_you_sure">คุณแน่ใจหรือไม่?</string>
     <string name="dialog_delete_button_title">ลบโน้ต</string>
     <string name="dialog_delete_button_title_plural">ลบโน้ต</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">เคล็ดลับ: แตะสองครั้งที่ข้อความเพื่อสลับไปโหมดแก้ไข</string>
     <string name="edit_text">พิมพ์เพื่อเพิ่มข้อความ</string>
     <string name="empty_note">กรุณาใส่ข้อความ!</string>
-    <string name="first_run">ยินดีต้อนรับสู่ Exorypad!\n\nในการสร้างโน้ตใหม่ คลิกปุ่มโน้ตใหม่ (เครื่องหมายบวก)</string>
+    <string name="first_run">ยินดีต้อนรับสู่ ExoryPad!\n\nในการสร้างโน้ตใหม่ คลิกปุ่มโน้ตใหม่ (เครื่องหมายบวก)</string>
     <string name="first_view">ในการแก้ไขโน้ตที่บันทึกไว้ แตะสองครั้งที่ข้อความหรือคลิกปุ่มแก้ไข (ดินสอ)</string>
     <string name="import_notes">นำเข้าไฟล์ข้อความ</string>
     <string name="loading_external_file">ไม่สามารถโหลดเนื้อหาภายนอก (หรือประเภทเนื้อหาไม่รองรับ)</string>

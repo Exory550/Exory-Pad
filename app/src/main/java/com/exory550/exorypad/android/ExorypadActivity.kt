@@ -1,6 +1,8 @@
 package com.exory550.exorypad.android
 
-import com.exory550.exorypad.ui.components.AppLock
+import android.content.Context
+import com.exory550.exorypad.utils.Language
+import com.exory550.exorypad.utils.AppLock
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
@@ -18,10 +20,14 @@ class ExorypadActivity: ComponentActivity(), FSAFActivityCallbacks {
     private val vm: ExorypadViewModel by viewModel()
     private val fileChooser: FileChooser = get()
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Language.wrap(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fileChooser.setCallbacks(this)
-        AppLock.secureWindow(this, AppLock.isEnabled(this))
+        AppLock.applyWindowPrivacy(this)
 
         vm.migrateData {
             setContent {

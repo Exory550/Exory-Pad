@@ -13,13 +13,13 @@
     <string name="action_share">Condividi</string>
     <string name="action_sort_by">Ordina note per</string>
     <string name="action_export_filename">Exported filename</string>
-    <string name="app_name">Exorypad</string>
-    <string name="app_name_debug">Exorypad (Debug)</string>
+    <string name="app_name">ExoryPad</string>
+    <string name="app_name_debug">ExoryPad (Debug)</string>
     <string name="cab_note_selected">%d nota selezionata</string>
     <string name="cab_notes_selected">%d note selezionate</string>
     <string name="changes_discarded">Modifiche annullate</string>
-    <string name="dialog_about_message">Exorypad: una semplice app per appunti\n\n&#169; %d Braden Farmer\nApp logo by Tobaloidee</string>
-    <string name="dialog_about_title">Riguardo a Exorypad</string>
+    <string name="dialog_about_message">ExoryPad: una semplice app per appunti\n\n&#169; %d Braden Farmer\nApp logo by Tobaloidee</string>
+    <string name="dialog_about_title">Riguardo a ExoryPad</string>
     <string name="dialog_are_you_sure">Sei sicuro?</string>
     <string name="dialog_delete_button_title">Elimina nota</string>
     <string name="dialog_delete_button_title_plural">Elimina note</string>
@@ -30,7 +30,7 @@
     <string name="double_tap">Consiglio: doppio tocco per passare in modalit&#225; Modifica</string>
     <string name="edit_text">Scrivi per aggiungere il testo</string>
     <string name="empty_note">Per favore, inserisci un testo!</string>
-    <string name="first_run">Benvenuto in Exorypad!\n\nPer creare una nota, clicca sul pulsante Nuova nota (segno pi&#249;).</string>
+    <string name="first_run">Benvenuto in ExoryPad!\n\nPer creare una nota, clicca sul pulsante Nuova nota (segno pi&#249;).</string>
     <string name="first_view">Per modificare una nota salvata, fai doppio-tocco sul testo o clicca il pulsante Modifica (matita).</string>
     <string name="import_notes">Importa note</string>
     <string name="loading_external_file">Il caricamento di file esterni non &#232; supportato</string>

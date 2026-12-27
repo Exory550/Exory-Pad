@@ -1,5 +1,8 @@
 package com.exory550.exorypad.android
 
+import com.exory550.exorypad.utils.AppLock
+import android.content.Context
+import com.exory550.exorypad.utils.Language
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -13,8 +16,13 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class StandaloneEditorActivity: ComponentActivity() {
     private val vm: ExorypadViewModel by viewModel()
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Language.wrap(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLock.applyWindowPrivacy(this)
 
         when(intent.action) {
             Intent.ACTION_MAIN -> openEditor()

@@ -106,7 +106,7 @@ fun AttachmentBar(
 }
 
 @Composable
-private fun AttachmentImage(
+internal fun AttachmentImage(
     name: String,
     maxSize: Int,
     contentScale: ContentScale,

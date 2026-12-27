@@ -14,20 +14,16 @@ fun NoteListMenu(
     showMenu: Boolean,
     onDismiss: () -> Unit,
     onMoreClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     onImportClick: () -> Unit,
     onImportAllClick: () -> Unit,
-    onExportAllClick: () -> Unit,
-    onAboutClick: () -> Unit
+    onExportAllClick: () -> Unit
 ) {
     Box {
         MoreButton(onMoreClick)
         DropdownMenu(expanded = showMenu, onDismissRequest = onDismiss) {
-            MenuItem(R.string.action_settings, onSettingsClick)
             MenuItem(R.string.import_notes, onImportClick)
             MenuItem(R.string.export_all_notes, onExportAllClick)
             MenuItem(R.string.import_all_notes, onImportAllClick)
-            MenuItem(R.string.dialog_about_title, onAboutClick)
         }
     }
 }

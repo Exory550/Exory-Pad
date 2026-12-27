@@ -280,6 +280,13 @@ class ExorypadViewModel(
         toaster.toast(if (pinned) R.string.note_pinned else R.string.note_unpinned)
     }
 
+    /** Body text (without the title line) shown on grid cards. */
+    suspend fun getPreviews(notes: List<NoteMetadata>): Map<Long, String> = withContext(Dispatchers.IO) {
+        notes.chunked(500).flatMap(repo::getNotes).associate {
+            it.id to it.text.substringAfter("\n", "").trim().take(300)
+        }
+    }
+
     fun cancelNoteReminder(id: Long) = viewModelScope.launch(Dispatchers.IO) {
         context.cancelReminder(id)
         repo.clearReminder(id)

@@ -1,5 +1,8 @@
 package com.exory550.exorypad.ui.routes
 
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.runtime.produceState
 import android.content.Context
 import androidx.compose.runtime.SideEffect
 import androidx.compose.material.icons.filled.PushPin
@@ -225,6 +228,8 @@ private fun ExorypadComposeApp(
         labelStore.edit().putStringSet("names", it).apply()
     }
     val labels = (usedLabels + createdLabels).sortedBy { it.lowercase() }
+    val viewStore = remember { context.getSharedPreferences("view", Context.MODE_PRIVATE) }
+    var gridView by remember { mutableStateOf(viewStore.getBoolean("grid", false)) }
     var showNewLabelDialog by rememberSaveable { mutableStateOf(false) }
     val printController = rememberPrintableController()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -572,9 +577,16 @@ private fun ExorypadComposeApp(
         scope.launch { scaffoldState.drawerState.close() }
     }
 
+    val useGrid = gridView && !isMultiPane
+    val previews by produceState(emptyMap<Long, String>(), useGrid, visibleNotes) {
+        if (useGrid) value = vm.getPreviews(visibleNotes)
+    }
+
     @Composable
     fun NoteListContentShared() = NoteListContent(
         notes = visibleNotes,
+        gridView = useGrid,
+        previews = previews,
         selectedNotes = selectedNotes,
         foundNotes = foundNotes,
         textStyle = textStyle,
@@ -668,14 +680,24 @@ private fun ExorypadComposeApp(
                             )
                         }
                     }
+                    if (!isMultiPane) {
+                        IconButton(onClick = {
+                            gridView = !gridView
+                            viewStore.edit().putBoolean("grid", gridView).apply()
+                        }) {
+                            Icon(
+                                imageVector = if (gridView) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
+                                contentDescription = stringResource(
+                                    if (gridView) R.string.action_list_view else R.string.action_grid_view
+                                ),
+                                tint = Color.White
+                            )
+                        }
+                    }
                     NoteListMenu(
                         showMenu = showMenu,
                         onDismiss = onDismiss,
                         onMoreClick = onMoreClick,
-                        onSettingsClick = {
-                            onDismiss()
-                            showSettingsDialog = true
-                        },
                         onImportClick = {
                             onDismiss()
                             vm.importNotes()
@@ -687,10 +709,6 @@ private fun ExorypadComposeApp(
                         onExportAllClick = {
                             onDismiss()
                             vm.exportAllNotes()
-                        },
-                        onAboutClick = {
-                            onDismiss()
-                            showAboutDialog = true
                         }
                     )
                 }

@@ -131,4 +131,6 @@
     <string name="note_pinned">Disematkan</string>
     <string name="note_unpinned">Sematan dilepas</string>
     <string name="action_new_label">Buat label baru</string>
+    <string name="action_grid_view">Tampilan kisi</string>
+    <string name="action_list_view">Tampilan daftar</string>
 </resources>

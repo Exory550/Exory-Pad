@@ -131,4 +131,6 @@
     <string name="note_pinned">Pinned</string>
     <string name="note_unpinned">Unpinned</string>
     <string name="action_new_label">Create new label</string>
+    <string name="action_grid_view">Grid view</string>
+    <string name="action_list_view">List view</string>
 </resources>

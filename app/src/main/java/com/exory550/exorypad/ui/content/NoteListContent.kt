@@ -1,5 +1,10 @@
 package com.exory550.exorypad.ui.content
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.ui.layout.ContentScale
+import com.exory550.exorypad.ui.components.AttachmentImage
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -80,6 +85,8 @@ fun NoteListContent(
     dateStyle: TextStyle = TextStyle(),
     showDate: Boolean = false,
     rtlLayout: Boolean = false,
+    gridView: Boolean = false,
+    previews: Map<Long, String> = emptyMap(),
     onNoteLongClick: (Long) -> Unit = {},
     onNoteClick: (Long) -> Unit = {}
 ) {
@@ -101,83 +108,152 @@ fun NoteListContent(
             )
         }
 
-        else -> LazyColumn(
-            state = RememberNoteListScrollState(),
-            contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 88.dp)
-        ) {
-            itemsIndexed(filteredNotes) { _, note ->
-                val isSelected = selectedNotes.getOrDefault(note.metadataId, false)
-                val shape = RoundedCornerShape(12.dp)
-                Column(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clip(shape)
-                    .border(1.dp, textStyle.color.copy(alpha = 0.2f), shape)
-                    .then(
-                        if (isSelected) {
-                            Modifier.background(color = colorResource(id = R.color.praise_duarte))
-                        } else Modifier
-                    )
-                    .combinedClickable(
-                        onClick = { onNoteClick(note.metadataId) },
-                        onLongClick = { onNoteLongClick(note.metadataId) }
-                    )
+        else -> {
+            val card: @Composable (NoteMetadata) -> Unit = { note ->
+                NoteCard(
+                    note = note,
+                    isSelected = selectedNotes.getOrDefault(note.metadataId, false),
+                    textStyle = textStyle,
+                    dateStyle = dateStyle,
+                    showDate = showDate,
+                    rtlLayout = rtlLayout,
+                    gridView = gridView,
+                    previews = previews,
+                    onNoteLongClick = onNoteLongClick,
+                    onNoteClick = onNoteClick
+                )
+            }
+            val padding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 88.dp)
+
+            if (gridView) {
+                LazyVerticalStaggeredGrid(
+                    columns = StaggeredGridCells.Fixed(2),
+                    contentPadding = padding,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalItemSpacing = 8.dp,
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    val title = note.title.ifBlank {
-                        stringResource(
-                            when {
-                                note.imagePaths.isNotEmpty() -> R.string.attachment_image
-                                note.audioPath.isNotEmpty() -> R.string.attachment_audio
-                                else -> R.string.untitled
-                            }
-                        )
-                    }
-                    if (note.pinned != 0L) {
-                        Icon(
-                            imageVector = Icons.Filled.PushPin,
-                            contentDescription = stringResource(R.string.action_pin),
-                            tint = colorResource(id = R.color.primary),
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .padding(top = 8.dp, end = 12.dp)
-                                .size(16.dp)
-                        )
-                    }
-
-                    RtlTextWrapper(title, rtlLayout) {
-                        BasicText(
-                            text = title,
-                            style = textStyle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = if (showDate) 8.dp else 12.dp,
-                                    bottom = if (showDate) 0.dp else 12.dp
-                                )
-                        )
-                    }
-
-                    if (showDate) {
-                        BasicText(
-                            text = note.date.noteListFormat,
-                            style = dateStyle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .padding(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    bottom = 8.dp
-                                )
-                        )
-                    }
+                    items(filteredNotes.size) { card(filteredNotes[it]) }
+                }
+            } else {
+                LazyColumn(state = RememberNoteListScrollState(), contentPadding = padding) {
+                    itemsIndexed(filteredNotes) { _, note -> card(note) }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NoteCard(
+    note: NoteMetadata,
+    isSelected: Boolean,
+    textStyle: TextStyle,
+    dateStyle: TextStyle,
+    showDate: Boolean,
+    rtlLayout: Boolean,
+    gridView: Boolean,
+    previews: Map<Long, String>,
+    onNoteLongClick: (Long) -> Unit,
+    onNoteClick: (Long) -> Unit
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = if (gridView) 0.dp else 4.dp)
+        .clip(shape)
+        .border(1.dp, textStyle.color.copy(alpha = 0.2f), shape)
+        .then(
+            if (isSelected) {
+                Modifier.background(color = colorResource(id = R.color.praise_duarte))
+            } else Modifier
+        )
+        .combinedClickable(
+            onClick = { onNoteClick(note.metadataId) },
+            onLongClick = { onNoteLongClick(note.metadataId) }
+        )
+    ) {
+        val title = note.title.ifBlank {
+            stringResource(
+                when {
+                    note.imagePaths.isNotEmpty() -> R.string.attachment_image
+                    note.audioPath.isNotEmpty() -> R.string.attachment_audio
+                    else -> R.string.untitled
+                }
+            )
+        }
+        if (note.pinned != 0L) {
+            Icon(
+                imageVector = Icons.Filled.PushPin,
+                contentDescription = stringResource(R.string.action_pin),
+                tint = colorResource(id = R.color.primary),
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(top = 8.dp, end = 12.dp)
+                    .size(16.dp)
+            )
+        }
+
+        if (gridView) {
+            note.imagePaths.split("|").firstOrNull { it.isNotEmpty() }?.let { image ->
+                AttachmentImage(
+                    name = image,
+                    maxSize = 512,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(120.dp)
+                )
+            }
+        }
+
+        RtlTextWrapper(title, rtlLayout) {
+            BasicText(
+                text = title,
+                style = textStyle,
+                maxLines = if (gridView) 2 else 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = if (showDate) 8.dp else 12.dp,
+                        bottom = if (showDate) 0.dp else 12.dp
+                    )
+            )
+        }
+
+        val preview = previews[note.metadataId].orEmpty()
+        if (gridView && preview.isNotEmpty()) {
+            RtlTextWrapper(preview, rtlLayout) {
+                BasicText(
+                    text = preview,
+                    style = textStyle.copy(
+                        fontWeight = FontWeight.Normal,
+                        color = textStyle.color.copy(alpha = 0.7f)
+                    ),
+                    maxLines = 8,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                )
+            }
+        }
+
+        if (showDate) {
+            BasicText(
+                text = note.date.noteListFormat,
+                style = dateStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = 8.dp
+                    )
+            )
         }
     }
 }

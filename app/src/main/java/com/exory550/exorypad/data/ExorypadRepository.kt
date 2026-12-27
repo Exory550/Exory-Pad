@@ -149,4 +149,16 @@ class ExorypadRepository(
     fun clearReminder(id: Long) {
         database.noteMetadataQueries.clearReminder(id)
     }
+
+    fun setAttachments(id: Long, imagePaths: List<String>, audioPath: String) {
+        database.crossRefQueries.get(id).executeAsOneOrNull()?.let {
+            database.noteMetadataQueries.setAttachments(
+                imagePaths = imagePaths.joinToString("|"),
+                audioPath = audioPath,
+                metadataId = it.metadataId
+            )
+        }
+    }
+
+    fun hasAttachments(id: Long) = getNote(id).hasAttachments
 }

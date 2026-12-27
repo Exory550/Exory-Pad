@@ -30,6 +30,9 @@ UPDATE NoteMetadata SET folder = :folder, hasDraft = 0 WHERE metadataId IN :ids;
 clearReminder:
 UPDATE NoteMetadata SET reminderTime = NULL WHERE metadataId = :id;
 
+setAttachments:
+UPDATE NoteMetadata SET imagePaths = :imagePaths, audioPath = :audioPath WHERE metadataId = :metadataId;
+
 getUnsorted:
 SELECT * FROM NoteMetadata;
 

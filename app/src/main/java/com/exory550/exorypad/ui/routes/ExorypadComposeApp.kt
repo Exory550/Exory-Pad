@@ -1,5 +1,13 @@
 package com.exory550.exorypad.ui.routes
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.exory550.exorypad.ui.components.AttachmentBar
+import com.exory550.exorypad.ui.components.RecordAudioDialog
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ColumnScope
@@ -184,6 +192,9 @@ private fun ExorypadComposeApp(
     var trashNoteId by rememberSaveable { mutableStateOf(-1L) }
     var showEmptyTrashDialog by rememberSaveable { mutableStateOf(false) }
 
+    var showRecorder by remember { mutableStateOf(false) }
+    var attachmentToRemove by rememberSaveable { mutableStateOf("") }
+
     val scaffoldState = rememberScaffoldState()
     val scope = rememberCoroutineScope()
 
@@ -251,13 +262,38 @@ private fun ExorypadComposeApp(
         isSaveButton = fromSaveButton
         onSaveComplete = onComplete
         when {
-            fullText().isNotEmpty() && fullText() == note.text -> onComplete(note.id)
+            (fullText().isNotEmpty() || note.hasAttachments) && fullText() == note.text -> onComplete(note.id)
             showDialogs -> showSaveDialog = true
             else -> onSave()
         }
     }
     val onDeleteClick: () -> Unit = {
         showDeleteDialog = true
+    }
+    val currentText: () -> String = { if (navState is Edit) fullText() else note.text }
+    val onAttached: (Long) -> Unit = { id ->
+        val state = navState
+        if (state is Edit && state.id != id) navState = Edit(id)
+    }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) vm.addImage(note.id, currentText(), uri, onAttached)
+    }
+    val audioPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) showRecorder = true else vm.showToast(R.string.audio_permission_needed)
+    }
+    val onAddImageClick: () -> Unit = {
+        showMenu = false
+        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    val onRecordAudioClick: () -> Unit = {
+        showMenu = false
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            showRecorder = true
+        } else {
+            audioPermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
     val onShareClick: (String) -> Unit = {
         onDismiss()
@@ -372,6 +408,40 @@ private fun ExorypadComposeApp(
                 vm.deleteSelectedNotes {}
             },
             onDismiss = { showEmptyTrashDialog = false }
+        )
+    }
+
+    if (showRecorder) {
+        RecordAudioDialog(
+            onSave = { name ->
+                showRecorder = false
+                vm.addAudio(note.id, currentText(), name, onAttached)
+            },
+            onError = {
+                showRecorder = false
+                vm.showToast(R.string.error_attachment)
+            },
+            onDismiss = { showRecorder = false }
+        )
+    }
+
+    if (attachmentToRemove.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { attachmentToRemove = "" },
+            title = { Text(stringResource(R.string.action_remove_attachment)) },
+            text = { Text(stringResource(R.string.dialog_are_you_sure)) },
+            confirmButton = {
+                DialogButton(
+                    onClick = {
+                        vm.removeAttachment(note.id, attachmentToRemove)
+                        attachmentToRemove = ""
+                    },
+                    id = R.string.action_delete
+                )
+            },
+            dismissButton = {
+                DialogButton(onClick = { attachmentToRemove = "" }, id = R.string.action_cancel)
+            }
         )
     }
 
@@ -643,6 +713,9 @@ private fun ExorypadComposeApp(
                             }
                         },
                         onLabelClick = onLabelClick,
+                        onAddImageClick = onAddImageClick,
+                        onRecordAudioClick = onRecordAudioClick,
+                        canRecordAudio = note.audioPath.isEmpty(),
                         onSetReminderClick = onSetReminderClick,
                         onShareClick = { onShareClick(note.text) },
                         onExportClick = { onExportClick(note.metadata, note.text) },
@@ -714,6 +787,9 @@ private fun ExorypadComposeApp(
                             }
                         },
                         onLabelClick = onLabelClick,
+                        onAddImageClick = onAddImageClick,
+                        onRecordAudioClick = onRecordAudioClick,
+                        canRecordAudio = note.audioPath.isEmpty(),
                         onSetReminderClick = onSetReminderClick,
                         onShareClick = { onShareClick(fullText()) },
                         onExportClick = { onExportClick(note.metadata.copy(title = editTitle), fullText()) },
@@ -827,6 +903,13 @@ private fun ExorypadComposeApp(
         )
     }
 
+    @Composable
+    fun AttachmentsForCurrentNote() {
+        if (navState != Empty) {
+            AttachmentBar(note.imagePaths, note.audioPath) { attachmentToRemove = it }
+        }
+    }
+
     Scaffold(
         scaffoldState = scaffoldState,
         drawerContent = drawer,
@@ -864,10 +947,16 @@ private fun ExorypadComposeApp(
                 Row {
                     Box(modifier = Modifier.weight(1f)) { NoteListContentShared() }
                     Divider(modifier = Modifier.fillMaxHeight().width(1.dp))
-                    Box(modifier = Modifier.weight(2f), content = content)
+                    Column(modifier = Modifier.weight(2f)) {
+                        Box(modifier = Modifier.weight(1f), content = content)
+                        AttachmentsForCurrentNote()
+                    }
                 }
             } else {
-                Box(content = content)
+                Column {
+                    Box(modifier = Modifier.weight(1f), content = content)
+                    AttachmentsForCurrentNote()
+                }
             }
         }
     )

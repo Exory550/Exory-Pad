@@ -14,5 +14,7 @@ data class Note(
     val label: String get() = metadata.label
     val imagePaths: List<String> get() = metadata.imagePaths.split("|").filter { it.isNotEmpty() }
     val audioPath: String get() = metadata.audioPath
+    val attachments: List<String> get() = imagePaths + listOf(audioPath).filter { it.isNotEmpty() }
+    val hasAttachments: Boolean get() = attachments.isNotEmpty()
     val reminderTime: Date? get() = metadata.reminderTime
 }

@@ -119,4 +119,11 @@
     <string name="moved_to_trash">Dipindahkan ke Sampah</string>
     <string name="moved_to_archive">Dipindahkan ke Arsip</string>
     <string name="moved_to_notes">Dikembalikan ke Catatan</string>
+    <string name="attachment_image">Gambar</string>
+    <string name="attachment_audio">Rekaman audio</string>
+    <string name="untitled">Tanpa judul</string>
+    <string name="action_remove_attachment">Hapus lampiran</string>
+    <string name="action_play_audio">Putar atau hentikan</string>
+    <string name="audio_permission_needed">Izin mikrofon diperlukan untuk merekam</string>
+    <string name="error_attachment">Lampiran gagal ditambahkan</string>
 </resources>

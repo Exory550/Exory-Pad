@@ -119,4 +119,11 @@
     <string name="moved_to_trash">Moved to Trash</string>
     <string name="moved_to_archive">Moved to Archive</string>
     <string name="moved_to_notes">Moved to Notes</string>
+    <string name="attachment_image">Image</string>
+    <string name="attachment_audio">Audio recording</string>
+    <string name="untitled">Untitled</string>
+    <string name="action_remove_attachment">Remove attachment</string>
+    <string name="action_play_audio">Play or stop</string>
+    <string name="audio_permission_needed">Microphone permission is needed to record</string>
+    <string name="error_attachment">Could not add the attachment</string>
 </resources>

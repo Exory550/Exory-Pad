@@ -45,12 +45,15 @@ fun NoteViewEditMenu(
     onRecordAudioClick: () -> Unit = {},
     onSetReminderClick: () -> Unit = {},
     archiveTextRes: Int? = null,
-    onArchiveClick: () -> Unit = {}
+    onArchiveClick: () -> Unit = {},
+    canRecordAudio: Boolean = true
 ) {
     Box {
         MoreButton(onMoreClick)
         DropdownMenu(expanded = showMenu, onDismissRequest = onDismiss) {
             if (archiveTextRes != null) MenuItem(archiveTextRes, onArchiveClick)
+            MenuItem(R.string.action_add_image, onAddImageClick)
+            if (canRecordAudio) MenuItem(R.string.action_record_audio, onRecordAudioClick)
             MenuItem(R.string.action_label, onLabelClick)
             MenuItem(R.string.action_set_reminder, onSetReminderClick)
             MenuItem(R.string.action_share, onShareClick)

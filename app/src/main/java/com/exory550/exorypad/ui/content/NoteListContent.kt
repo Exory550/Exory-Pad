@@ -108,9 +108,18 @@ fun NoteListContent(
                         onLongClick = { onNoteLongClick(note.metadataId) }
                     )
                 ) {
-                    RtlTextWrapper(note.title, rtlLayout) {
+                    val title = note.title.ifBlank {
+                        stringResource(
+                            when {
+                                note.imagePaths.isNotEmpty() -> R.string.attachment_image
+                                note.audioPath.isNotEmpty() -> R.string.attachment_audio
+                                else -> R.string.untitled
+                            }
+                        )
+                    }
+                    RtlTextWrapper(title, rtlLayout) {
                         BasicText(
-                            text = note.title,
+                            text = title,
                             style = textStyle,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

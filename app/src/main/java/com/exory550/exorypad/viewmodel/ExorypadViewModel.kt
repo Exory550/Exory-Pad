@@ -1,5 +1,8 @@
 package com.exory550.exorypad.viewmodel
 
+import android.net.Uri
+import android.util.Base64
+import com.exory550.exorypad.utils.Attachments
 import com.exory550.exorypad.model.Folder
 import com.exory550.exorypad.utils.cancelReminder
 import com.exory550.exorypad.utils.setReminder
@@ -197,7 +200,9 @@ class ExorypadViewModel(
         onSuccess: () -> Unit
     ) = viewModelScope.launch(Dispatchers.IO) {
         selectedNotes.filterValues { it }.keys.let { ids ->
+            val attachments = ids.flatMap { repo.getNote(it).attachments }
             repo.deleteNotes(ids.toList()) {
+                Attachments.delete(context, attachments)
                 clearSelectedNotes()
 
                 val toastId = when (ids.size) {
@@ -215,7 +220,9 @@ class ExorypadViewModel(
         id: Long,
         onSuccess: () -> Unit
     ) = viewModelScope.launch(Dispatchers.IO) {
+        val attachments = repo.getNote(id).attachments
         repo.deleteNote(id) {
+            Attachments.delete(context, attachments)
             toaster.toast(R.string.note_deleted)
             onSuccess()
         }
@@ -261,7 +268,7 @@ class ExorypadViewModel(
             onSuccess()
         }
         when {
-            text.isNotBlank() -> repo.saveNote(id, text, date, onSuccess = moveToTrash)
+            text.isNotBlank() || repo.hasAttachments(id) -> repo.saveNote(id, text, date, onSuccess = moveToTrash)
             id != -1L -> repo.deleteNote(id) { onSuccess() }
             else -> onSuccess()
         }
@@ -280,12 +287,61 @@ class ExorypadViewModel(
         reminderTime: java.util.Date? = null,
         onSuccess: (Long) -> Unit = {}
     ) = viewModelScope.launch(Dispatchers.IO) {
-        text.checkLength {
+        if (text.isEmpty() && !repo.hasAttachments(id)) {
+            toaster.toast(R.string.empty_note)
+        } else {
             repo.saveNote(id, text, label = label, reminderTime = reminderTime) {
                 toaster.toast(R.string.note_saved)
                 onSuccess(it)
             }
         }
+    }
+
+    fun addImage(
+        id: Long,
+        text: String,
+        uri: Uri,
+        onSuccess: (Long) -> Unit
+    ) = viewModelScope.launch(Dispatchers.IO) {
+        Attachments.importImage(context, uri)?.let { name ->
+            attach(id, text, onSuccess) { note -> note.imagePaths + name to note.audioPath }
+        } ?: toaster.toast(R.string.error_attachment)
+    }
+
+    fun addAudio(
+        id: Long,
+        text: String,
+        name: String,
+        onSuccess: (Long) -> Unit
+    ) = viewModelScope.launch(Dispatchers.IO) {
+        attach(id, text, onSuccess) { note -> note.imagePaths to name }
+    }
+
+    /** Saves the note first, so that a new note exists before something is attached to it. */
+    private suspend fun attach(
+        id: Long,
+        text: String,
+        onSuccess: (Long) -> Unit,
+        change: (Note) -> Pair<List<String>, String>
+    ) {
+        val existing = repo.getNote(id)
+        repo.saveNote(id, text.ifEmpty { existing.text }) { savedId ->
+            val (images, audio) = change(repo.getNote(savedId))
+            repo.setAttachments(savedId, images, audio)
+            _noteState.value = repo.getNote(savedId)
+            onSuccess(savedId)
+        }
+    }
+
+    fun removeAttachment(id: Long, name: String) = viewModelScope.launch(Dispatchers.IO) {
+        val note = repo.getNote(id)
+        repo.setAttachments(
+            id,
+            note.imagePaths - name,
+            if (note.audioPath == name) "" else note.audioPath
+        )
+        Attachments.delete(context, listOf(name))
+        _noteState.value = repo.getNote(id)
     }
 
     fun saveDraft(
@@ -312,7 +368,7 @@ class ExorypadViewModel(
     fun deleteDraft() = viewModelScope.launch(Dispatchers.IO) {
         with(noteState.value) {
             when {
-                text.isEmpty() -> repo.deleteNote(id)
+                text.isEmpty() && !hasAttachments -> repo.deleteNote(id)
                 !isEditing -> repo.saveNote(id, text, date)
             }
         }
@@ -493,7 +549,12 @@ class ExorypadViewModel(
                 if (text.isNotEmpty()) {
                     val deserializedNotes = deserializeNoteJson(text)
                     deserializedNotes.forEach { note ->
-                        repo.saveNote(text = note.text, date = note.date)
+                        repo.saveNote(
+                            text = note.text,
+                            date = note.date,
+                            imagePaths = note.images.joinToString("|") { restoreAttachment(it, "jpg") },
+                            audioPath = note.audio?.let { restoreAttachment(it, "m4a") } ?: ""
+                        )
                     }
                 }
 
@@ -504,6 +565,12 @@ class ExorypadViewModel(
         }
     }
 
+    private fun restoreAttachment(data: String, extension: String): String {
+        val name = Attachments.newName(extension)
+        Attachments.file(context, name).writeBytes(Base64.decode(data, Base64.DEFAULT))
+        return name
+    }
+
     private fun saveExportedNotes(
         output: OutputStream,
         notes: List<Note>,
@@ -512,7 +579,10 @@ class ExorypadViewModel(
     ) = viewModelScope.launch(Dispatchers.IO) {
         output.sink().buffer().use {
             try {
-                it.writeUtf8(serializeNotes(notes))
+                it.writeUtf8(serializeNotes(notes) { name ->
+                    val file = Attachments.file(context, name)
+                    if (file.exists()) Base64.encodeToString(file.readBytes(), Base64.NO_WRAP) else null
+                })
                 onComplete()
             } catch (_: Throwable) {
                 onError()

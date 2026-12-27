@@ -5,6 +5,13 @@ A private, offline note-taking app for Android.
 [![Android CI](https://github.com/Exory550/Exory-Pad/actions/workflows/build.yml/badge.svg)](https://github.com/Exory550/Exory-Pad/actions)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
+## Screenshots
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home"><br>Home</td><td align="center"><img src="docs/screenshots/menu.png" width="240" alt="Folders and labels"><br>Folders and labels</td><td align="center"><img src="docs/screenshots/editor.png" width="240" alt="Note actions"><br>Note actions</td></tr>
+<tr><td align="center"><img src="docs/screenshots/checklist.png" width="240" alt="Checklist"><br>Checklist</td><td align="center"><img src="docs/screenshots/settings.png" width="240" alt="Settings"><br>Settings</td><td align="center"><img src="docs/screenshots/app-lock.png" width="240" alt="App lock"><br>App lock</td></tr>
+</table>
+
 ## Features
 
 **Notes**

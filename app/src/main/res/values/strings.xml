@@ -133,4 +133,13 @@
     <string name="action_new_label">Create new label</string>
     <string name="action_grid_view">Grid view</string>
     <string name="action_list_view">List view</string>
+    <string name="action_checklist">Checklist</string>
+    <string name="action_plain_text">Plain text</string>
+    <string name="checklist_add_item">Add item</string>
+    <string name="action_color">Color</string>
+    <string name="drawer_lock_off">Turn on app lock</string>
+    <string name="drawer_lock_on">Turn off app lock</string>
+    <string name="lock_prompt">Unlock Exorypad</string>
+    <string name="action_unlock">Unlock</string>
+    <string name="lock_needs_screen_lock">Set a screen lock on your phone first</string>
 </resources>

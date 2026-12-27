@@ -1,5 +1,7 @@
 package com.exory550.exorypad.ui.content
 
+import com.exory550.exorypad.ui.components.LabelChip
+import com.exory550.exorypad.ui.components.noteColor
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -87,6 +89,7 @@ fun NoteListContent(
     rtlLayout: Boolean = false,
     gridView: Boolean = false,
     previews: Map<Long, String> = emptyMap(),
+    isLightTheme: Boolean = true,
     onNoteLongClick: (Long) -> Unit = {},
     onNoteClick: (Long) -> Unit = {}
 ) {
@@ -119,6 +122,7 @@ fun NoteListContent(
                     rtlLayout = rtlLayout,
                     gridView = gridView,
                     previews = previews,
+                    isLightTheme = isLightTheme,
                     onNoteLongClick = onNoteLongClick,
                     onNoteClick = onNoteClick
                 )
@@ -154,6 +158,7 @@ private fun NoteCard(
     rtlLayout: Boolean,
     gridView: Boolean,
     previews: Map<Long, String>,
+    isLightTheme: Boolean,
     onNoteLongClick: (Long) -> Unit,
     onNoteClick: (Long) -> Unit
 ) {
@@ -162,6 +167,7 @@ private fun NoteCard(
         .fillMaxWidth()
         .padding(vertical = if (gridView) 0.dp else 4.dp)
         .clip(shape)
+        .background(noteColor(note.color, isLightTheme))
         .border(1.dp, textStyle.color.copy(alpha = 0.2f), shape)
         .then(
             if (isSelected) {
@@ -253,6 +259,14 @@ private fun NoteCard(
                         end = 16.dp,
                         bottom = 8.dp
                     )
+            )
+        }
+
+        if (note.label.isNotEmpty()) {
+            LabelChip(
+                label = note.label,
+                textStyle = textStyle,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
             )
         }
     }

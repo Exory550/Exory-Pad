@@ -1,5 +1,8 @@
 package com.exory550.exorypad.ui.content
 
+import com.exory550.exorypad.ui.components.ChecklistEditor
+import com.exory550.exorypad.utils.Checklist
+import kotlinx.coroutines.flow.dropWhile
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,14 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -78,14 +80,31 @@ fun EditNoteContent(
     val windowInfo = LocalWindowInfo.current
     var noteHasFocus by remember { mutableStateOf(false) }
     var value by remember { mutableStateOf(text.toTextFieldState()) }
-    var titleValue by rememberSaveable { mutableStateOf(title) }
+    // Keeping the whole TextFieldValue preserves the cursor and the keyboard's Shift state.
+    var titleField by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
+    var lastReported by remember { mutableStateOf(text) }
+    val isChecklist = Checklist.isChecklist(text)
 
+    // Only replace the field when the text was changed from outside, never for our own typing.
     LaunchedEffect(text) {
-        if (text != value.text) value = text.toTextFieldState()
+        if (text != lastReported && text != value.text.toString()) {
+            value = text.toTextFieldState()
+        }
+        lastReported = text
+    }
+
+    LaunchedEffect(value) {
+        val initial = value.text.toString()
+        snapshotFlow { value.text.toString() }
+            .dropWhile { it == initial }
+            .collect {
+                lastReported = it
+                onTextChanged(it)
+            }
     }
 
     LaunchedEffect(title) {
-        if (title != titleValue) titleValue = title
+        if (title != titleField.text) titleField = TextFieldValue(title, TextRange(title.length))
     }
 
     val brush = SolidColor(
@@ -99,12 +118,13 @@ fun EditNoteContent(
     val layoutResult = remember { mutableStateOf<TextLayoutResult?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        RtlTextWrapper(titleValue, rtlLayout) {
+        RtlTextWrapper(titleField.text, rtlLayout) {
             BasicTextField(
-                value = TextFieldValue(titleValue, TextRange(titleValue.length)),
+                value = titleField,
                 onValueChange = {
-                    titleValue = it.text
-                    onTitleChanged(it.text)
+                    val changed = it.text != titleField.text
+                    titleField = it
+                    if (changed) onTitleChanged(it.text)
                 },
                 textStyle = titleStyle,
                 cursorBrush = brush,
@@ -113,7 +133,7 @@ fun EditNoteContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 decorationBox = { innerTextField ->
-                    if (titleValue.isEmpty()) {
+                    if (titleField.text.isEmpty()) {
                         BasicText(
                             text = stringResource(id = R.string.hint_title),
                             style = titleStyle.copy(color = hintColor)
@@ -132,10 +152,11 @@ fun EditNoteContent(
                 .padding(bottom = 8.dp)
         )
 
-        RtlTextWrapper(text, rtlLayout) {
+        if (isChecklist) {
+            ChecklistEditor(text = text, textStyle = textStyle, cursorBrush = brush, onTextChanged = onTextChanged)
+        } else RtlTextWrapper(text, rtlLayout) {
             BasicTextField(
                 state = value,
-                outputTransformation = OutputTransformation { onTextChanged(value.text.toString()) },
                 textStyle = textStyle,
                 cursorBrush = brush,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -168,7 +189,7 @@ fun EditNoteContent(
             }
         }
 
-        focusRequester.requestFocus()
+        if (!isChecklist) focusRequester.requestFocus()
     }
 
     // The keyboard does not come back on its own after leaving the app:

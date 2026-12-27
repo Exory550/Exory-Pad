@@ -1,5 +1,6 @@
 package com.exory550.exorypad.android
 
+import com.exory550.exorypad.ui.components.AppLock
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
@@ -20,6 +21,7 @@ class ExorypadActivity: ComponentActivity(), FSAFActivityCallbacks {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fileChooser.setCallbacks(this)
+        AppLock.secureWindow(this, AppLock.isEnabled(this))
 
         vm.migrateData {
             setContent {
@@ -32,18 +34,21 @@ class ExorypadActivity: ComponentActivity(), FSAFActivityCallbacks {
 
     override fun onStart() {
         super.onStart()
+        AppLock.onStart()
         vm.deleteDraft()
     }
 
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) {
+            AppLock.onStop()
             vm.saveDraft()
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        if (isFinishing) AppLock.onClose()
         fileChooser.removeCallbacks()
     }
 

@@ -133,4 +133,13 @@
     <string name="action_new_label">Buat label baru</string>
     <string name="action_grid_view">Tampilan kisi</string>
     <string name="action_list_view">Tampilan daftar</string>
+    <string name="action_checklist">Daftar centang</string>
+    <string name="action_plain_text">Teks biasa</string>
+    <string name="checklist_add_item">Tambah item</string>
+    <string name="action_color">Warna</string>
+    <string name="drawer_lock_off">Aktifkan kunci aplikasi</string>
+    <string name="drawer_lock_on">Matikan kunci aplikasi</string>
+    <string name="lock_prompt">Buka kunci Exorypad</string>
+    <string name="action_unlock">Buka kunci</string>
+    <string name="lock_needs_screen_lock">Pasang kunci layar di ponsel terlebih dahulu</string>
 </resources>

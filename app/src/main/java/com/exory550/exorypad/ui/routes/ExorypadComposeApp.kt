@@ -1,5 +1,16 @@
 package com.exory550.exorypad.ui.routes
 
+import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import com.exory550.exorypad.utils.Checklist
+import com.exory550.exorypad.ui.components.AppLock
+import com.exory550.exorypad.ui.components.LockScreen
+import com.exory550.exorypad.ui.components.rememberAuthenticator
+import com.exory550.exorypad.ui.components.ColorDialog
+import com.exory550.exorypad.ui.components.noteColor
+import com.exory550.exorypad.ui.components.LabelChip
+import com.exory550.exorypad.ui.components.ChecklistView
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.runtime.produceState
@@ -143,6 +154,8 @@ fun ExorypadComposeAppRoute(
                 else -> Edit(draftId)
             }
         )
+        val context = LocalContext.current
+        if (AppLock.locked && AppLock.isEnabled(context)) LockScreen()
     }
 }
 
@@ -230,6 +243,12 @@ private fun ExorypadComposeApp(
     val labels = (usedLabels + createdLabels).sortedBy { it.lowercase() }
     val viewStore = remember { context.getSharedPreferences("view", Context.MODE_PRIVATE) }
     var gridView by remember { mutableStateOf(viewStore.getBoolean("grid", false)) }
+    var lockEnabled by remember { mutableStateOf(AppLock.isEnabled(context)) }
+    val confirmLockChange = rememberAuthenticator {
+        lockEnabled = !lockEnabled
+        (context as? Activity)?.let { AppLock.setEnabled(it, lockEnabled) }
+    }
+    var showColorDialog by rememberSaveable { mutableStateOf(false) }
     var showNewLabelDialog by rememberSaveable { mutableStateOf(false) }
     val printController = rememberPrintableController()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -503,6 +522,18 @@ private fun ExorypadComposeApp(
         )
     }
 
+    if (showColorDialog) {
+        ColorDialog(
+            selected = note.metadata.color,
+            isLightTheme = isLightTheme,
+            onSelect = { color ->
+                showColorDialog = false
+                vm.setColor(note.id, currentText(), color, onAttached)
+            },
+            onDismiss = { showColorDialog = false }
+        )
+    }
+
     if (showNewLabelDialog) {
         LabelDialog(
             currentLabel = "",
@@ -587,6 +618,7 @@ private fun ExorypadComposeApp(
         notes = visibleNotes,
         gridView = useGrid,
         previews = previews,
+        isLightTheme = isLightTheme,
         selectedNotes = selectedNotes,
         foundNotes = foundNotes,
         textStyle = textStyle,
@@ -766,6 +798,7 @@ private fun ExorypadComposeApp(
                         onAddImageClick = onAddImageClick,
                         onRecordAudioClick = onRecordAudioClick,
                         canRecordAudio = note.audioPath.isEmpty(),
+                        onColorClick = { onDismiss(); showColorDialog = true },
                         pinTextRes = when {
                             note.id == -1L -> null
                             note.metadata.pinned != 0L -> R.string.action_unpin
@@ -786,8 +819,22 @@ private fun ExorypadComposeApp(
             if (searchNotesEnabled) searchNotesEnabled = false
 
             content = {
+                val untitled = Checklist.isItem(note.text)
+                val viewTitle = if (untitled) "" else note.text.substringBefore("\n")
+                val viewBody = if (untitled) note.text else note.text.substringAfter("\n", "").trimStart()
+
                 Printable(printController) {
-                    ViewNoteContent(
+                    if (Checklist.isChecklist(viewBody)) {
+                        ChecklistView(
+                            title = viewTitle,
+                            body = viewBody,
+                            textStyle = textStyle,
+                            onBodyChanged = {
+                                vm.updateText(note.id, if (viewTitle.isBlank()) it else "$viewTitle\n$it")
+                            },
+                            onEdit = { navState = Edit(note.id) }
+                        )
+                    } else ViewNoteContent(
                         text = note.text,
                         baseTextStyle = textStyle,
                         markdown = markdown,
@@ -809,8 +856,13 @@ private fun ExorypadComposeApp(
                 // Autosave gives a new note its id while it is being typed: don't reload then.
                 if (note.id != vm.editorNoteId) {
                     val content = note.draftText.ifEmpty { note.text }
-                    editTitle = content.substringBefore("\n")
-                    vm.setText(if (content.contains("\n")) content.substringAfter("\n").trimStart() else "")
+                    if (Checklist.isItem(content)) {
+                        editTitle = ""
+                        vm.setText(content)
+                    } else {
+                        editTitle = content.substringBefore("\n")
+                        vm.setText(if (content.contains("\n")) content.substringAfter("\n").trimStart() else "")
+                    }
                     vm.editorNoteId = note.id
                 }
             }
@@ -854,6 +906,12 @@ private fun ExorypadComposeApp(
                         onAddImageClick = onAddImageClick,
                         onRecordAudioClick = onRecordAudioClick,
                         canRecordAudio = note.audioPath.isEmpty(),
+                        onColorClick = { onDismiss(); showColorDialog = true },
+                        checklistTextRes = if (Checklist.isChecklist(text)) R.string.action_plain_text else R.string.action_checklist,
+                        onChecklistClick = {
+                            onDismiss()
+                            vm.setText(Checklist.toggle(text))
+                        },
                         pinTextRes = when {
                             note.id == -1L -> null
                             note.metadata.pinned != 0L -> R.string.action_unpin
@@ -978,6 +1036,11 @@ private fun ExorypadComposeApp(
                 selectedLabel = it
                 closeDrawer()
             },
+            lockEnabled = lockEnabled,
+            onLockClick = {
+                closeDrawer()
+                if (AppLock.isDeviceSecure(context)) confirmLockChange() else vm.showToast(R.string.lock_needs_screen_lock)
+            },
             onSettingsClick = {
                 closeDrawer()
                 showSettingsDialog = true
@@ -993,8 +1056,13 @@ private fun ExorypadComposeApp(
     fun AttachmentsForCurrentNote() {
         if (navState != Empty) {
             AttachmentBar(note.imagePaths, note.audioPath) { attachmentToRemove = it }
+            if (note.label.isNotEmpty()) {
+                LabelChip(note.label, textStyle, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
         }
     }
+
+    val openNoteColor = if (navState == Empty) Color.Transparent else noteColor(note.metadata.color, isLightTheme)
 
     Scaffold(
         scaffoldState = scaffoldState,
@@ -1033,13 +1101,13 @@ private fun ExorypadComposeApp(
                 Row {
                     Box(modifier = Modifier.weight(1f)) { NoteListContentShared() }
                     Divider(modifier = Modifier.fillMaxHeight().width(1.dp))
-                    Column(modifier = Modifier.weight(2f)) {
+                    Column(modifier = Modifier.weight(2f).background(openNoteColor)) {
                         Box(modifier = Modifier.weight(1f), content = content)
                         AttachmentsForCurrentNote()
                     }
                 }
             } else {
-                Column {
+                Column(modifier = Modifier.background(openNoteColor)) {
                     Box(modifier = Modifier.weight(1f), content = content)
                     AttachmentsForCurrentNote()
                 }

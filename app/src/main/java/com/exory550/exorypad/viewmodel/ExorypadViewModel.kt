@@ -1,5 +1,6 @@
 package com.exory550.exorypad.viewmodel
 
+import com.exory550.exorypad.utils.Checklist
 import android.net.Uri
 import android.util.Base64
 import com.exory550.exorypad.utils.Attachments
@@ -283,7 +284,39 @@ class ExorypadViewModel(
     /** Body text (without the title line) shown on grid cards. */
     suspend fun getPreviews(notes: List<NoteMetadata>): Map<Long, String> = withContext(Dispatchers.IO) {
         notes.chunked(500).flatMap(repo::getNotes).associate {
-            it.id to it.text.substringAfter("\n", "").trim().take(300)
+            val untitledChecklist = Checklist.isItem(it.text)
+            it.id to (if (untitledChecklist) it.text else it.text.substringAfter("\n", "")).trim().take(300)
+        }
+    }
+
+    fun setColor(
+        id: Long,
+        text: String,
+        color: Long,
+        onSuccess: (Long) -> Unit
+    ) = viewModelScope.launch(Dispatchers.IO) {
+        if (id == -1L && text.isBlank()) {
+            toaster.toast(R.string.empty_note)
+            return@launch
+        }
+
+        // A new note is stored first; an existing one keeps its saved text.
+        val targetId = if (id == -1L) {
+            var newId = -1L
+            repo.saveNote(id, text) { newId = it }
+            editorNoteId = newId
+            newId
+        } else id
+
+        repo.setColor(targetId, color)
+        _noteState.value = repo.getNote(targetId)
+        onSuccess(targetId)
+    }
+
+    /** Ticking an item in read mode stores it right away. */
+    fun updateText(id: Long, text: String) = viewModelScope.launch(Dispatchers.IO) {
+        repo.saveNote(id, text, repo.getNote(id).date) {
+            _noteState.value = repo.getNote(it)
         }
     }
 

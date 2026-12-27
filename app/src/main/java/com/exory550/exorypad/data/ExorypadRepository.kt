@@ -85,7 +85,8 @@ class ExorypadRepository(
             audioPath = audioPath.ifEmpty { existing?.audioPath ?: "" },
             reminderTime = reminderTime ?: existing?.reminderTime,
             folder = existing?.folder ?: 0L,
-            pinned = existing?.pinned ?: 0L
+            pinned = existing?.pinned ?: 0L,
+            color = existing?.color ?: 0L
         )
 
         val contents = NoteContents(
@@ -168,5 +169,11 @@ class ExorypadRepository(
             pinned = if (pinned) 1L else 0L,
             ids = database.crossRefQueries.getMultiple(ids).executeAsList().map { it.metadataId }
         )
+    }
+
+    fun setColor(id: Long, color: Long) {
+        database.crossRefQueries.get(id).executeAsOneOrNull()?.let {
+            database.noteMetadataQueries.setColor(color = color, metadataId = it.metadataId)
+        }
     }
 }

@@ -52,7 +52,8 @@ fun ViewNotePreview() = MaterialTheme {
                 audioPath = "",
                 reminderTime = null,
                 folder = 0L,
-                pinned = 0L
+                pinned = 0L,
+                color = 0L
             ),
             contents = NoteContents(
                 contentsId = -1,

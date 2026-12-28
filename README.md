@@ -63,6 +63,10 @@ See the [privacy policy](PRIVACY.md).
 
 If ExoryPad is useful to you, you can support development through [Saweria](https://saweria.co/exory).
 
+## Development
+
+Parts of this app were developed with the help of Claude, an AI assistant by Anthropic. Changes are tested by the maintainer on a real device.
+
 ## Credits
 
 ExoryPad is a fork of [Notepad](https://github.com/farmerbb/Notepad) by Braden Farmer. Original app logo by Tobaloidee. It is not affiliated with or endorsed by the original author.

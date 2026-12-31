@@ -59,10 +59,6 @@ Requires Android 5.0 or newer.
 
 See the [privacy policy](PRIVACY.md).
 
-## Support
-
-If ExoryPad is useful to you, you can support development through [Saweria](https://saweria.co/exory).
-
 ## Development
 
 Parts of this app were developed with the help of Claude, an AI assistant by Anthropic. Changes are tested by the maintainer on a real device.
@@ -74,3 +70,12 @@ ExoryPad is a fork of [Notepad](https://github.com/farmerbb/Notepad) by Braden F
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE).
+
+## Support the project
+
+If you find this project useful, you can support its development. Thank you!
+
+- [SociaBuzz](https://sociabuzz.com/exory/tribe)
+- [Saweria](https://saweria.co/exory)
+
+Donations are voluntary and unlock no extra features.

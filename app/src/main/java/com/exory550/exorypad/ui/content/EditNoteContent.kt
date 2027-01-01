@@ -7,14 +7,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.exory550.exorypad.ui.components.ChecklistEditor
 import com.exory550.exorypad.utils.Checklist
 import kotlinx.coroutines.flow.dropWhile
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -159,27 +164,39 @@ fun EditNoteContent(
         if (isChecklist) {
             ChecklistEditor(text = text, textStyle = textStyle, cursorBrush = brush, onTextChanged = onTextChanged)
         } else RtlTextWrapper(text, rtlLayout) {
-            BasicTextField(
-                state = value,
-                textStyle = textStyle,
-                cursorBrush = brush,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                onTextLayout = { layoutResult.value = it() },
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .fillMaxSize()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { noteHasFocus = it.isFocused },
-                decorator = { innerTextField ->
-                    if (value.text.isEmpty()) {
-                        BasicText(
-                            text = stringResource(id = R.string.hint_note),
-                            style = textStyle.copy(color = hintColor)
-                        )
-                    }
-                    innerTextField()
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val viewport = maxHeight
+                // Room below the last line, so it can be scrolled up and written under.
+                val endSpace = if (isPrinting) 0.dp else viewport / 2
+                val scrolling = if (isPrinting) Modifier else Modifier.verticalScroll(rememberScrollState())
+                Box(modifier = Modifier.fillMaxSize().then(scrolling)) {
+                    BasicTextField(
+                        state = value,
+                        textStyle = textStyle,
+                        cursorBrush = brush,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        onTextLayout = { layoutResult.value = it() },
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .fillMaxWidth()
+                            .heightIn(min = viewport)
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { noteHasFocus = it.isFocused },
+                        decorator = { innerTextField ->
+                            // Part of the field, so a tap in the empty space puts the cursor at the end.
+                            Box(modifier = Modifier.padding(bottom = endSpace)) {
+                                if (value.text.isEmpty()) {
+                                    BasicText(
+                                        text = stringResource(id = R.string.hint_note),
+                                        style = textStyle.copy(color = hintColor)
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        }
+                    )
                 }
-            )
+            }
         }
     }
 

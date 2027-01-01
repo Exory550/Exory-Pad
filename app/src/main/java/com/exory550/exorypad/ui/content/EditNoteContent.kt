@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exory550.exorypad.R
 import com.exory550.exorypad.ui.components.RtlTextWrapper
+import com.exory550.exorypad.ui.components.noteTitleStyle
 import com.exory550.exorypad.ui.previews.EditNotePreview
 import kotlinx.coroutines.delay
 import java.text.DateFormat
@@ -74,7 +75,7 @@ fun EditNoteContent(
 ) {
     val textStyle = if (isPrinting) baseTextStyle.copy(color = Color.Black) else baseTextStyle
 
-    val titleStyle = textStyle.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    val titleStyle = noteTitleStyle(textStyle)
 
     val dateStyle = textStyle.copy(
         fontSize = 12.sp,

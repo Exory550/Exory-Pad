@@ -840,7 +840,8 @@ private fun ExorypadComposeApp(
                             onEdit = { navState = Edit(note.id) }
                         )
                     } else ViewNoteContent(
-                        text = note.text,
+                        text = viewBody,
+                        title = viewTitle,
                         baseTextStyle = textStyle,
                         markdown = markdown,
                         rtlLayout = rtlLayout,

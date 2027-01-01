@@ -167,8 +167,10 @@ fun EditNoteContent(
         } else RtlTextWrapper(text, rtlLayout) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val viewport = maxHeight
-                // About one line of room below the last one, so it can be scrolled up and written under.
-                val endSpace = if (isPrinting) 0.dp else 40.dp
+                // One line of room below the text, so it can be scrolled up and written under.
+                // A note ending in a line break already has that empty line.
+                val endsWithEmptyLine = value.text.endsWith("\n")
+                val endSpace = if (isPrinting || endsWithEmptyLine) 0.dp else 16.dp
                 val scrolling = if (isPrinting) Modifier else Modifier.verticalScroll(rememberScrollState())
                 Box(modifier = Modifier.fillMaxSize().then(scrolling)) {
                     BasicTextField(

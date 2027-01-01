@@ -79,6 +79,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
@@ -302,6 +304,14 @@ private fun ExorypadComposeApp(
         }
     }
     val onMoreClick = { showMenu = true }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // In the editor the keyboard closes first: the menu would otherwise shift as it comes and goes.
+    val onEditorMoreClick = {
+        keyboard?.hide()
+        focusManager.clearFocus()
+        showMenu = true
+    }
     val onSaveClick: (
         fromSaveButton: Boolean,
         onComplete: (Long) -> Unit
@@ -830,7 +840,8 @@ private fun ExorypadComposeApp(
                             onEdit = { navState = Edit(note.id) }
                         )
                     } else ViewNoteContent(
-                        text = note.text,
+                        text = viewBody,
+                        title = viewTitle,
                         baseTextStyle = textStyle,
                         markdown = markdown,
                         rtlLayout = rtlLayout,
@@ -879,7 +890,7 @@ private fun ExorypadComposeApp(
                     NoteViewEditMenu(
                         showMenu = showMenu,
                         onDismiss = onDismiss,
-                        onMoreClick = onMoreClick,
+                        onMoreClick = onEditorMoreClick,
                         archiveTextRes = when {
                             note.id == -1L -> null
                             note.metadata.folder == Folder.ARCHIVE -> R.string.action_unarchive

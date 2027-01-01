@@ -2,6 +2,15 @@ package com.exory550.exorypad.ui.content
 
 import android.content.ActivityNotFoundException
 import android.view.MotionEvent
+import com.exory550.exorypad.ui.components.noteTitleStyle
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.key
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.gestures.detectTapGestures
+import android.content.Context
+import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +49,7 @@ import com.linkifytext.LinkifyText
 @Composable
 fun ViewNoteContent(
     text: String,
+    title: String = "",
     baseTextStyle: TextStyle = TextStyle(),
     markdown: Boolean = false,
     rtlLayout: Boolean = false,
@@ -56,14 +66,42 @@ fun ViewNoteContent(
     var lastOffset by remember { mutableStateOf(Offset(0f, 0f)) }
     val radius = with(LocalDensity.current) { 24.dp.toPx() }
 
+    // Copying leaves the selection highlighted, so rebuild the container to clear it.
+    val context = LocalContext.current
+    var selectionKey by remember { mutableStateOf(0) }
+    DisposableEffect(context) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val listener = ClipboardManager.OnPrimaryClipChangedListener { selectionKey++ }
+        clipboard.addPrimaryClipChangedListener(listener)
+        onDispose { clipboard.removePrimaryClipChangedListener(listener) }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
     ) {
-        Box(
+        Column(
             modifier = if (isPrinting) Modifier else Modifier
                 .verticalScroll(state = rememberScrollState())
         ) {
+            val heading = if (markdown) title.trimStart('#').trim() else title
+
+            if (heading.isNotBlank()) {
+                RtlTextWrapper(heading, rtlLayout) {
+                    BasicText(
+                        text = heading,
+                        style = noteTitleStyle(textStyle),
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 12.dp)
+                            .fillMaxWidth()
+                            .pointerInput(Unit) {
+                                detectTapGestures(onDoubleTap = { onDoubleTap(null) })
+                            }
+                    )
+                }
+            }
+
             val modifier = Modifier
                 .padding(
                     horizontal = 16.dp,
@@ -90,58 +128,60 @@ fun ViewNoteContent(
                 }
 
             RtlTextWrapper(text, rtlLayout) {
-                SelectionContainer {
-                    if (markdown) {
-                        val localTextStyle = compositionLocalOf {
-                            textStyle.copy(color = Color.Unspecified)
-                        }
-                        val localContentColor = compositionLocalOf {
-                            textStyle.color
-                        }
-
-                        RichTextThemeIntegration(
-                            textStyle = { localTextStyle.current },
-                            contentColor = { localContentColor.current },
-                            ProvideTextStyle = { textStyle, content ->
-                                CompositionLocalProvider(
-                                    localTextStyle provides textStyle,
-                                    content = content
-                                )
-                            },
-                            ProvideContentColor = { color, content ->
-                                CompositionLocalProvider(
-                                    localContentColor provides color,
-                                    content = content
-                                )
+                key(selectionKey) {
+                    SelectionContainer {
+                        if (markdown) {
+                            val localTextStyle = compositionLocalOf {
+                                textStyle.copy(color = Color.Unspecified)
                             }
-                        ) {
-                            RichText(modifier = modifier) {
-                                val uriHandler = LocalUriHandler.current
+                            val localContentColor = compositionLocalOf {
+                                textStyle.color
+                            }
 
-                                Markdown(
-                                    text.replace(Regex("!\\[([^\\[]*)](\\(.*\\))")) {
-                                        it.value.replaceFirst("![", "[")
-                                    }
-                                ) { uri ->
-                                    val sanitizedUri = when {
-                                        uri.startsWith("http://") -> uri
-                                        uri.startsWith("https://") -> uri
-                                        else -> "http://$uri"
-                                    }
+                            RichTextThemeIntegration(
+                                textStyle = { localTextStyle.current },
+                                contentColor = { localContentColor.current },
+                                ProvideTextStyle = { textStyle, content ->
+                                    CompositionLocalProvider(
+                                        localTextStyle provides textStyle,
+                                        content = content
+                                    )
+                                },
+                                ProvideContentColor = { color, content ->
+                                    CompositionLocalProvider(
+                                        localContentColor provides color,
+                                        content = content
+                                    )
+                                }
+                            ) {
+                                RichText(modifier = modifier) {
+                                    val uriHandler = LocalUriHandler.current
 
-                                    try {
-                                        uriHandler.openUri(sanitizedUri)
-                                    } catch (ignored: ActivityNotFoundException) {}
+                                    Markdown(
+                                        text.replace(Regex("!\\[([^\\[]*)](\\(.*\\))")) {
+                                            it.value.replaceFirst("![", "[")
+                                        }
+                                    ) { uri ->
+                                        val sanitizedUri = when {
+                                            uri.startsWith("http://") -> uri
+                                            uri.startsWith("https://") -> uri
+                                            else -> "http://$uri"
+                                        }
+
+                                        try {
+                                            uriHandler.openUri(sanitizedUri)
+                                        } catch (ignored: ActivityNotFoundException) {}
+                                    }
                                 }
                             }
+                        } else {
+                            LinkifyText(
+                                text = text,
+                                style = textStyle,
+                                linkColor = colorResource(id = R.color.primary),
+                                modifier = modifier
+                            )
                         }
-                    } else {
-                        LinkifyText(
-                            text = text,
-                            style = textStyle,
-                            linkColor = colorResource(id = R.color.primary),
-                            modifier = modifier
-                        )
                     }
                 }
             }
